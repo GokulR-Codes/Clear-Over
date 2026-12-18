@@ -1,0 +1,45 @@
+:root {
+  /* Core palette */
+  --ink: #060a0e;
+  --ink-deep: #04070a;
+  --panel: #0e151c;
+  --panel-elev: #131d27;
+  --line: #1e2b36;
+  --text: #f4f7f2;
+  --muted: #9fb0bc;
+
+  /* Semantic accents */
+  --beam: #c8ff3d;
+  --clear: #39f5b5;
+  --haze: #ffb020;
+  --smog: #ff4d3d;
+  --demo: #7c9cff;
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Shape & geometry */
+  --clip-card: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  --clip-btn: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 280ms;
+  --dur-haze: 420ms;
+
+  /* Layout */
+  --rail-w: 360px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-mid: 0ms;
+    --dur-haze: 0ms;
+  }
+}

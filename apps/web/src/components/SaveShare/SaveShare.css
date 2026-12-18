@@ -1,0 +1,86 @@
+.caw-ticket-preview {
+  margin-top: 0.85rem;
+  padding: 1rem 1.15rem;
+  background: linear-gradient(135deg, #0b141d 0%, #070c11 100%);
+  border: 1px dashed rgba(200, 255, 61, 0.45);
+  clip-path: var(--clip-card);
+  transition: transform 180ms var(--ease-out);
+  will-change: transform;
+}
+
+.caw-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.caw-ticket-brand {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.caw-ticket-brand span {
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--text);
+}
+
+.caw-ticket-meta {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.caw-ticket-hero {
+  margin-top: 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+  font-weight: 800;
+  color: var(--clear);
+  line-height: 1.05;
+}
+
+.caw-ticket-hero span {
+  font-family: var(--font-ui);
+  font-size: 0.45em;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.caw-ticket-tag {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--beam);
+  letter-spacing: 0.04em;
+}
+
+.caw-share-actions,
+.caw-saved-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}
+
+.caw-saved-link-row input {
+  flex: 1;
+  min-width: 200px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  background: var(--ink-deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.caw-share-offline,
+.caw-share-status {
+  margin-top: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}

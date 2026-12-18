@@ -1,0 +1,74 @@
+.caw-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 1rem;
+  background: rgba(6, 10, 14, 0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.caw-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.caw-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.caw-wordmark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.4px var(--text);
+}
+
+.caw-tagline-mini {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .caw-tagline-mini {
+    display: inline;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--line);
+  }
+}
+
+.caw-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.caw-offline {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--haze);
+  border: 1px solid rgba(255, 176, 32, 0.45);
+  background: rgba(255, 176, 32, 0.1);
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-pill);
+}
+
+.caw-help-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}

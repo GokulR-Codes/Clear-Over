@@ -1,0 +1,73 @@
+.caw-mode-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.caw-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.caw-squash-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-width: 224px;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--ink-deep);
+  overflow: hidden;
+}
+
+.caw-switch-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-pill);
+  background: var(--beam);
+  transition: transform var(--dur-mid) var(--ease-spring);
+}
+
+.caw-switch-thumb.is-right {
+  transform: translateX(100%);
+}
+
+.caw-squash-switch:active .caw-switch-thumb {
+  transform: scaleX(1.12) scaleY(0.86);
+}
+
+.caw-squash-switch:active .caw-switch-thumb.is-right {
+  transform: translateX(100%) scaleX(1.12) scaleY(0.86);
+}
+
+.caw-switch-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.caw-switch-label.is-active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.caw-mode-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+}

@@ -1,0 +1,15 @@
+.caw-guide {
+  max-width: 32rem;
+  width: calc(100% - 2rem);
+}
+
+.caw-guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.caw-guide-actions button {
+  min-height: 44px;
+  min-width: 88px;
+}

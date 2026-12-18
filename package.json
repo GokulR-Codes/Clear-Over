@@ -1,0 +1,30 @@
+{
+  "name": "cleanair",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*",
+    "infra"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build -w @cleanair/contracts -w @cleanair/core -w @cleanair/forecast -w @cleanair/api -w @cleanair/web -w @cleanair/infra",
+    "test": "npm test --workspaces --if-present",
+    "dev:web": "npm run dev -w @cleanair/web",
+    "dev:api": "npm run dev -w @cleanair/api",
+    "deploy": "node scripts/deploy.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "typecheck": "tsc --noEmit -p packages/contracts && tsc --noEmit -p packages/core && tsc --noEmit -p packages/forecast && tsc --noEmit -p apps/web && tsc --noEmit -p services/api && tsc --noEmit -p infra",
+    "clean": "node scripts/clean.mjs",
+    "data:archive": "node scripts/data/archive.mjs && node scripts/data/context.mjs && node scripts/data/prepare.mjs",
+    "data:forecast": "tsx scripts/data/forecast.ts",
+    "data:report": "tsx scripts/data/report.ts",
+    "dev": "node scripts/dev.mjs",
+    "data:fires": "node scripts/data/fires.mjs"
+  },
+  "description": "Compare Bengaluru cricket practice windows using monitored and forecast PM2.5."
+}

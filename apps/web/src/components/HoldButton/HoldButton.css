@@ -1,0 +1,63 @@
+.co-hold-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.co-hold-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--smog);
+  background: rgba(255, 77, 61, 0.12);
+  color: var(--text);
+  clip-path: var(--clip-btn);
+  overflow: hidden;
+  user-select: none;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.co-hold-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.co-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--smog);
+  transform-origin: left center;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.co-hold-content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.co-hold-content small {
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+.co-hold-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.co-hold-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}

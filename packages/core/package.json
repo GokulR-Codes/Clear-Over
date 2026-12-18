@@ -1,0 +1,19 @@
+{
+  "name": "@cleanair/core",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cleanair/contracts": "*"
+  },
+  "devDependencies": {
+    "vitest": "^2",
+    "typescript": "^5"
+  },
+  "private": true
+}

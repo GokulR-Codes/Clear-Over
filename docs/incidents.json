@@ -1,0 +1,2584 @@
+{
+  "summary": {
+    "eligibleStationDays": 251,
+    "withoutRise": 212,
+    "withRise": 39,
+    "commonMatches": 23
+  },
+  "matches": [
+    {
+      "date": "2026-11-08",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 50.25,
+        "to": 225.5,
+        "delta": 175.25
+      },
+      "hourly": [
+        30,
+        30.5,
+        30.75,
+        27,
+        29,
+        34.333,
+        33,
+        33,
+        34.5,
+        37.333,
+        32.667,
+        29.75,
+        27.667,
+        24.25,
+        24,
+        28,
+        31.75,
+        43.5,
+        50.25,
+        91,
+        225.5,
+        379.5,
+        305,
+        302,
+        81
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 170.8,
+          "hourlyUg": 172.7,
+          "meanPm25": 33.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 169.1,
+          "hourlyUg": 155.1,
+          "meanPm25": 30
+        },
+        {
+          "hour": 14,
+          "quickUg": 124.2,
+          "hourlyUg": 144.5,
+          "meanPm25": 27.9
+        },
+        {
+          "hour": 18,
+          "quickUg": 260,
+          "hourlyUg": 589.3,
+          "meanPm25": 114.4
+        }
+      ]
+    },
+    {
+      "date": "2026-01-24",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 6,
+        "end": 8,
+        "from": 48.5,
+        "to": 147,
+        "delta": 98.5
+      },
+      "hourly": [
+        46,
+        46.5,
+        46.75,
+        43.5,
+        44.75,
+        44,
+        48.5,
+        51,
+        147,
+        345.75,
+        49.5,
+        45.75,
+        45,
+        36,
+        35.25,
+        32,
+        32,
+        30,
+        26.75,
+        33.25,
+        29.5,
+        37.5,
+        42,
+        24,
+        18
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 251,
+          "hourlyUg": 383.1,
+          "meanPm25": 74.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 256.2,
+          "hourlyUg": 240.7,
+          "meanPm25": 46.5
+        },
+        {
+          "hour": 14,
+          "quickUg": 182.4,
+          "hourlyUg": 169.8,
+          "meanPm25": 32.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 138.4,
+          "hourlyUg": 158.8,
+          "meanPm25": 30.7
+        }
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 71,
+        "to": 155.5,
+        "delta": 84.5
+      },
+      "hourly": [
+        81,
+        79,
+        71.5,
+        67.25,
+        68,
+        67.5,
+        69,
+        70.75,
+        76.5,
+        78.25,
+        76.5,
+        66.75,
+        57.25,
+        49.25,
+        49.5,
+        46.75,
+        45.5,
+        55.75,
+        71,
+        108,
+        155.5,
+        157.5,
+        164.75,
+        155,
+        88
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 357.1,
+          "hourlyUg": 371.2,
+          "meanPm25": 71.8
+        },
+        {
+          "hour": 10,
+          "quickUg": 395.9,
+          "hourlyUg": 346,
+          "meanPm25": 66.8
+        },
+        {
+          "hour": 14,
+          "quickUg": 256.2,
+          "hourlyUg": 243.9,
+          "meanPm25": 47.1
+        },
+        {
+          "hour": 18,
+          "quickUg": 367.4,
+          "hourlyUg": 571.2,
+          "meanPm25": 110.6
+        }
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 59.75,
+        "to": 126,
+        "delta": 66.25
+      },
+      "hourly": [
+        98,
+        100.667,
+        106.75,
+        111.5,
+        122.25,
+        131.5,
+        130.75,
+        127.25,
+        112.25,
+        101,
+        76.25,
+        57.75,
+        63.25,
+        64.5,
+        65.75,
+        62.25,
+        56.5,
+        62,
+        59.75,
+        83.25,
+        126,
+        148.25,
+        158.25,
+        150,
+        131
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 676.6,
+          "hourlyUg": 644,
+          "meanPm25": 124.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 394.6,
+          "hourlyUg": 330,
+          "meanPm25": 63.8
+        },
+        {
+          "hour": 14,
+          "quickUg": 340.3,
+          "hourlyUg": 319.4,
+          "meanPm25": 61.7
+        },
+        {
+          "hour": 18,
+          "quickUg": 309.2,
+          "hourlyUg": 454.7,
+          "meanPm25": 88.1
+        }
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 51.75,
+        "to": 114.25,
+        "delta": 62.5
+      },
+      "hourly": [
+        101,
+        94.75,
+        76,
+        73.5,
+        67.5,
+        73.75,
+        80.75,
+        89.25,
+        94,
+        74,
+        57.75,
+        53.75,
+        50.25,
+        41.75,
+        39.75,
+        37.75,
+        43.25,
+        45,
+        51.75,
+        76.5,
+        114.25,
+        121.25,
+        164.5,
+        157,
+        92
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 417.9,
+          "hourlyUg": 456.8,
+          "meanPm25": 88.3
+        },
+        {
+          "hour": 10,
+          "quickUg": 298.9,
+          "hourlyUg": 278.9,
+          "meanPm25": 53.9
+        },
+        {
+          "hour": 14,
+          "quickUg": 205.7,
+          "hourlyUg": 205,
+          "meanPm25": 39.6
+        },
+        {
+          "hour": 18,
+          "quickUg": 267.8,
+          "hourlyUg": 411.8,
+          "meanPm25": 79.8
+        }
+      ]
+    },
+    {
+      "date": "2025-10-19",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 2.25,
+        "to": 63.5,
+        "delta": 61.25
+      },
+      "hourly": [
+        2,
+        2,
+        2,
+        2.75,
+        4.5,
+        3.5,
+        5.25,
+        6.5,
+        11,
+        19.5,
+        13,
+        4,
+        6.75,
+        6.25,
+        5.75,
+        3,
+        5,
+        2.75,
+        2.25,
+        22.25,
+        63.5,
+        15,
+        15.5,
+        7.75,
+        3
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 27.2,
+          "hourlyUg": 37.7,
+          "meanPm25": 7.3
+        },
+        {
+          "hour": 10,
+          "quickUg": 67.3,
+          "hourlyUg": 35.9,
+          "meanPm25": 6.9
+        },
+        {
+          "hour": 14,
+          "quickUg": 29.8,
+          "hourlyUg": 21.7,
+          "meanPm25": 4.2
+        },
+        {
+          "hour": 18,
+          "quickUg": 11.6,
+          "hourlyUg": 141.7,
+          "meanPm25": 27.6
+        }
+      ]
+    },
+    {
+      "date": "2026-01-26",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 27.75,
+        "to": 86.5,
+        "delta": 58.75
+      },
+      "hourly": [
+        54,
+        44.25,
+        16.25,
+        19,
+        15.5,
+        14.25,
+        15.25,
+        15.5,
+        14.5,
+        17.25,
+        19.333,
+        15.25,
+        14.75,
+        19,
+        16.25,
+        18,
+        20.75,
+        21.25,
+        27.75,
+        52.75,
+        86.5,
+        32.667,
+        31.75,
+        51.75,
+        18
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 78.9,
+          "hourlyUg": 78.6,
+          "meanPm25": 15.2
+        },
+        {
+          "hour": 10,
+          "quickUg": 100,
+          "hourlyUg": 83.6,
+          "meanPm25": 16.1
+        },
+        {
+          "hour": 14,
+          "quickUg": 84.1,
+          "hourlyUg": 94.4,
+          "meanPm25": 18.3
+        },
+        {
+          "hour": 18,
+          "quickUg": 143.6,
+          "hourlyUg": 283.4,
+          "meanPm25": 54.9
+        }
+      ]
+    },
+    {
+      "date": "2026-11-08",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 46,
+        "to": 99.5,
+        "delta": 53.5
+      },
+      "hourly": [
+        42,
+        40,
+        33.5,
+        32,
+        32,
+        34,
+        39,
+        36,
+        34.75,
+        29.5,
+        24.75,
+        23.5,
+        22,
+        23,
+        25,
+        24.5,
+        34,
+        41.5,
+        46,
+        58.5,
+        99.5,
+        127,
+        181,
+        190,
+        101
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 201.8,
+          "hourlyUg": 188.6,
+          "meanPm25": 36.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 128.1,
+          "hourlyUg": 121.3,
+          "meanPm25": 23.4
+        },
+        {
+          "hour": 14,
+          "quickUg": 129.4,
+          "hourlyUg": 139.6,
+          "meanPm25": 27
+        },
+        {
+          "hour": 18,
+          "quickUg": 238.1,
+          "hourlyUg": 338.7,
+          "meanPm25": 65.6
+        }
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 46.75,
+        "to": 99.5,
+        "delta": 52.75
+      },
+      "hourly": [
+        92,
+        89.5,
+        82,
+        82,
+        86.5,
+        100.5,
+        103,
+        103.5,
+        89.75,
+        69,
+        59.75,
+        49.25,
+        48.5,
+        51.25,
+        45.5,
+        43.75,
+        42,
+        40,
+        46.75,
+        66.5,
+        99.5,
+        120,
+        108.5,
+        92,
+        69
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 533,
+          "hourlyUg": 517.4,
+          "meanPm25": 99.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 309.2,
+          "hourlyUg": 267.6,
+          "meanPm25": 51.7
+        },
+        {
+          "hour": 14,
+          "quickUg": 235.5,
+          "hourlyUg": 226.5,
+          "meanPm25": 43.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 241.9,
+          "hourlyUg": 360.5,
+          "meanPm25": 69.8
+        }
+      ]
+    },
+    {
+      "date": "2025-10-21",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 8.667,
+        "to": 55,
+        "delta": 46.333
+      },
+      "hourly": [
+        12,
+        9,
+        3.75,
+        5.5,
+        3.5,
+        2.333,
+        3.75,
+        6.25,
+        7.25,
+        7.667,
+        6.5,
+        5,
+        5,
+        5,
+        4.5,
+        3.25,
+        4,
+        4.5,
+        8.667,
+        24.25,
+        55,
+        74.25,
+        57.5,
+        40.5,
+        11
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 19.4,
+          "hourlyUg": 30.4,
+          "meanPm25": 5.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 33.6,
+          "hourlyUg": 27.8,
+          "meanPm25": 5.4
+        },
+        {
+          "hour": 14,
+          "quickUg": 23.3,
+          "hourlyUg": 19.4,
+          "meanPm25": 3.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 44.9,
+          "hourlyUg": 144.4,
+          "meanPm25": 28
+        }
+      ]
+    },
+    {
+      "date": "2026-11-08",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 31.355,
+        "to": 77.525,
+        "delta": 46.17
+      },
+      "hourly": [
+        23.95,
+        22.778,
+        24.948,
+        22.95,
+        21.233,
+        21.998,
+        29.693,
+        27.87,
+        25.15,
+        31.993,
+        42.005,
+        30.203,
+        25.615,
+        22.2,
+        20.608,
+        21.445,
+        24.95,
+        24.787,
+        31.355,
+        52.553,
+        77.525,
+        93.605,
+        108.928,
+        112.21,
+        69.27
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 153.7,
+          "hourlyUg": 143.1,
+          "meanPm25": 27.6
+        },
+        {
+          "hour": 10,
+          "quickUg": 217.4,
+          "hourlyUg": 165.8,
+          "meanPm25": 32
+        },
+        {
+          "hour": 14,
+          "quickUg": 106.6,
+          "hourlyUg": 114.4,
+          "meanPm25": 22.1
+        },
+        {
+          "hour": 18,
+          "quickUg": 162.3,
+          "hourlyUg": 276.2,
+          "meanPm25": 53.5
+        }
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 71.5,
+        "to": 117.5,
+        "delta": 46
+      },
+      "hourly": [
+        88,
+        87.75,
+        84.75,
+        79,
+        81.25,
+        81.75,
+        89,
+        86,
+        86.5,
+        88,
+        81,
+        75.75,
+        66,
+        62.75,
+        53,
+        54.75,
+        59.25,
+        57.75,
+        71.5,
+        108.75,
+        117.5,
+        119.75,
+        116.5,
+        100,
+        72
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 460.6,
+          "hourlyUg": 449.6,
+          "meanPm25": 86.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 419.2,
+          "hourlyUg": 386.4,
+          "meanPm25": 74.6
+        },
+        {
+          "hour": 14,
+          "quickUg": 274.3,
+          "hourlyUg": 286.8,
+          "meanPm25": 55.4
+        },
+        {
+          "hour": 18,
+          "quickUg": 370,
+          "hourlyUg": 525.4,
+          "meanPm25": 101.6
+        }
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 6,
+        "end": 8,
+        "from": 92.5,
+        "to": 131,
+        "delta": 38.5
+      },
+      "hourly": [
+        112,
+        110,
+        104.5,
+        104.5,
+        98,
+        92,
+        92.5,
+        104.5,
+        131,
+        109.5,
+        85.25,
+        67.5,
+        56.25,
+        54.75,
+        55.25,
+        51.25,
+        53.25,
+        48.75,
+        52.25,
+        59.25,
+        69.25,
+        68,
+        64.25,
+        71,
+        78
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 478.7,
+          "hourlyUg": 558.9,
+          "meanPm25": 108.1
+        },
+        {
+          "hour": 10,
+          "quickUg": 441.2,
+          "hourlyUg": 358.1,
+          "meanPm25": 69.1
+        },
+        {
+          "hour": 14,
+          "quickUg": 285.9,
+          "hourlyUg": 273,
+          "meanPm25": 52.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 270.4,
+          "hourlyUg": 310.2,
+          "meanPm25": 60
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 6,
+        "end": 8,
+        "from": 77.75,
+        "to": 114.5,
+        "delta": 36.75
+      },
+      "hourly": [
+        69,
+        67.75,
+        67.5,
+        76.75,
+        72.25,
+        71.25,
+        77.75,
+        93.5,
+        114.5,
+        112.25,
+        115.5,
+        95.5,
+        59,
+        35.5,
+        35.75,
+        34,
+        40.5,
+        43,
+        49,
+        61.75,
+        74.75,
+        82,
+        84.75,
+        75,
+        97
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 402.4,
+          "hourlyUg": 490.1,
+          "meanPm25": 94.8
+        },
+        {
+          "hour": 10,
+          "quickUg": 597.7,
+          "hourlyUg": 473.7,
+          "meanPm25": 91.4
+        },
+        {
+          "hour": 14,
+          "quickUg": 185,
+          "hourlyUg": 186.5,
+          "meanPm25": 36.1
+        },
+        {
+          "hour": 18,
+          "quickUg": 253.6,
+          "hourlyUg": 319.5,
+          "meanPm25": 61.8
+        }
+      ]
+    },
+    {
+      "date": "2025-10-22",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 39.463,
+        "to": 73.435,
+        "delta": 33.972
+      },
+      "hourly": [
+        58.97,
+        57.548,
+        52.875,
+        51.805,
+        54.355,
+        52.77,
+        50.793,
+        43.838,
+        28.89,
+        28.483,
+        28.587,
+        28.945,
+        28.377,
+        28.68,
+        28.895,
+        28.843,
+        28.87,
+        28.26,
+        39.463,
+        55.368,
+        73.435,
+        61.883,
+        49.08,
+        43.488,
+        38.93
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 262.9,
+          "hourlyUg": 216.9,
+          "meanPm25": 41.8
+        },
+        {
+          "hour": 10,
+          "quickUg": 147.9,
+          "hourlyUg": 148.6,
+          "meanPm25": 28.7
+        },
+        {
+          "hour": 14,
+          "quickUg": 149.5,
+          "hourlyUg": 149.4,
+          "meanPm25": 28.9
+        },
+        {
+          "hour": 18,
+          "quickUg": 204.2,
+          "hourlyUg": 288.8,
+          "meanPm25": 55.9
+        }
+      ]
+    },
+    {
+      "date": "2026-01-21",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 6,
+        "end": 7,
+        "from": 61.25,
+        "to": 95,
+        "delta": 33.75
+      },
+      "hourly": [
+        83,
+        73.25,
+        43.25,
+        41.25,
+        42,
+        47.333,
+        61.25,
+        95,
+        77.25,
+        56.25,
+        54,
+        54,
+        49,
+        45,
+        39.25,
+        39.25,
+        34.75,
+        30.25,
+        37.667,
+        41.75,
+        49.75,
+        47.5,
+        43,
+        41.5,
+        37
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 317,
+          "hourlyUg": 425,
+          "meanPm25": 82.1
+        },
+        {
+          "hour": 10,
+          "quickUg": 279.5,
+          "hourlyUg": 273.1,
+          "meanPm25": 52.8
+        },
+        {
+          "hour": 14,
+          "quickUg": 203.1,
+          "hourlyUg": 197.4,
+          "meanPm25": 38.1
+        },
+        {
+          "hour": 18,
+          "quickUg": 194.9,
+          "hourlyUg": 220.9,
+          "meanPm25": 42.7
+        }
+      ]
+    },
+    {
+      "date": "2026-01-06",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 48,
+        "to": 80.5,
+        "delta": 32.5
+      },
+      "hourly": [
+        55,
+        55,
+        55,
+        54.75,
+        54.5,
+        55.667,
+        55,
+        58.75,
+        57.5,
+        56.5,
+        56.5,
+        51.667,
+        50.25,
+        46.25,
+        41,
+        42.25,
+        45.5,
+        45.333,
+        48,
+        61.25,
+        80.5,
+        54,
+        52.75,
+        54.75,
+        49
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 284.6,
+          "hourlyUg": 297.6,
+          "meanPm25": 57.5
+        },
+        {
+          "hour": 10,
+          "quickUg": 292.4,
+          "hourlyUg": 271.9,
+          "meanPm25": 52.5
+        },
+        {
+          "hour": 14,
+          "quickUg": 212.2,
+          "hourlyUg": 221.2,
+          "meanPm25": 42.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 248.4,
+          "hourlyUg": 324.2,
+          "meanPm25": 62.8
+        }
+      ]
+    },
+    {
+      "date": "2025-11-28",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 64.792,
+        "to": 94.773,
+        "delta": 29.980999999999995
+      },
+      "hourly": [
+        61.32,
+        62.535,
+        57.41,
+        56.467,
+        59.23,
+        61.238,
+        61.377,
+        56.725,
+        62.843,
+        64.148,
+        73.945,
+        72.098,
+        68.667,
+        66.55,
+        64.548,
+        69.55,
+        64.153,
+        60.378,
+        64.792,
+        72.322,
+        94.773,
+        94.42,
+        78.5,
+        69.97,
+        68.01
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 317.6,
+          "hourlyUg": 307.4,
+          "meanPm25": 59.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 382.7,
+          "hourlyUg": 371.1,
+          "meanPm25": 71.7
+        },
+        {
+          "hour": 14,
+          "quickUg": 334,
+          "hourlyUg": 346.5,
+          "meanPm25": 67
+        },
+        {
+          "hour": 18,
+          "quickUg": 335.3,
+          "hourlyUg": 393.1,
+          "meanPm25": 76.1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 39.667,
+        "to": 68.75,
+        "delta": 29.083
+      },
+      "hourly": [
+        74,
+        73.25,
+        71.333,
+        71.5,
+        70,
+        71.5,
+        79,
+        84.75,
+        75,
+        57.333,
+        43.75,
+        42.25,
+        38.5,
+        33.75,
+        33,
+        32.75,
+        31,
+        29.667,
+        39.667,
+        56.75,
+        68.75,
+        69.25,
+        62,
+        56,
+        56
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 408.8,
+          "hourlyUg": 418.7,
+          "meanPm25": 80.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 226.4,
+          "hourlyUg": 215.8,
+          "meanPm25": 41.7
+        },
+        {
+          "hour": 14,
+          "quickUg": 170.8,
+          "hourlyUg": 167.6,
+          "meanPm25": 32.4
+        },
+        {
+          "hour": 18,
+          "quickUg": 205.3,
+          "hourlyUg": 286.7,
+          "meanPm25": 55.5
+        }
+      ]
+    },
+    {
+      "date": "2025-12-12",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 52.333,
+        "to": 80.25,
+        "delta": 27.917
+      },
+      "hourly": [
+        72,
+        72,
+        73,
+        73.25,
+        65.25,
+        69.25,
+        77.25,
+        73,
+        75,
+        71.5,
+        71.25,
+        73,
+        65.75,
+        59,
+        49.75,
+        47,
+        43.5,
+        44,
+        52.333,
+        77,
+        80.25,
+        69.333,
+        65.25,
+        70.75,
+        144
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 399.8,
+          "hourlyUg": 385.9,
+          "meanPm25": 74.6
+        },
+        {
+          "hour": 10,
+          "quickUg": 368.7,
+          "hourlyUg": 366.3,
+          "meanPm25": 70.8
+        },
+        {
+          "hour": 14,
+          "quickUg": 257.5,
+          "hourlyUg": 242.3,
+          "meanPm25": 46.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 270.8,
+          "hourlyUg": 370.5,
+          "meanPm25": 71.6
+        }
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 40.25,
+        "to": 67.75,
+        "delta": 27.5
+      },
+      "hourly": [
+        78,
+        80.5,
+        89,
+        88.5,
+        78,
+        84,
+        105.25,
+        113.25,
+        102.25,
+        57,
+        56,
+        51,
+        43.75,
+        39.75,
+        38.75,
+        36.5,
+        32.75,
+        36.25,
+        40.25,
+        46,
+        67.75,
+        96.5,
+        117,
+        102,
+        112
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 544.7,
+          "hourlyUg": 561.6,
+          "meanPm25": 108.5
+        },
+        {
+          "hour": 10,
+          "quickUg": 289.8,
+          "hourlyUg": 261.2,
+          "meanPm25": 50.4
+        },
+        {
+          "hour": 14,
+          "quickUg": 200.5,
+          "hourlyUg": 187,
+          "meanPm25": 36.1
+        },
+        {
+          "hour": 18,
+          "quickUg": 208.3,
+          "hourlyUg": 258.3,
+          "meanPm25": 50
+        }
+      ]
+    },
+    {
+      "date": "2025-10-22",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 7.25,
+        "to": 32.25,
+        "delta": 25
+      },
+      "hourly": [
+        11,
+        10,
+        6.75,
+        5.25,
+        2.5,
+        0.75,
+        0.5,
+        2,
+        2.5,
+        3.75,
+        2.75,
+        2,
+        2,
+        2.75,
+        4.5,
+        4.333,
+        5.5,
+        7.25,
+        7.25,
+        12.5,
+        32.25,
+        23.75,
+        22,
+        16.5,
+        5
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 2.6,
+          "hourlyUg": 9,
+          "meanPm25": 1.8
+        },
+        {
+          "hour": 10,
+          "quickUg": 14.2,
+          "hourlyUg": 11.3,
+          "meanPm25": 2.2
+        },
+        {
+          "hour": 14,
+          "quickUg": 23.3,
+          "hourlyUg": 24.1,
+          "meanPm25": 4.7
+        },
+        {
+          "hour": 18,
+          "quickUg": 37.5,
+          "hourlyUg": 83,
+          "meanPm25": 16.1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 6,
+        "end": 7,
+        "from": 80.5,
+        "to": 104.75,
+        "delta": 24.25
+      },
+      "hourly": [
+        85,
+        88.25,
+        95.333,
+        87.25,
+        80,
+        79.5,
+        80.5,
+        104.75,
+        69,
+        55.75,
+        58.333,
+        49.75,
+        38.5,
+        32.5,
+        28,
+        30.333,
+        34.5,
+        33,
+        36.25,
+        46.75,
+        50,
+        51.25,
+        46,
+        46,
+        58
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 416.6,
+          "hourlyUg": 464.9,
+          "meanPm25": 89.8
+        },
+        {
+          "hour": 10,
+          "quickUg": 301.9,
+          "hourlyUg": 254.3,
+          "meanPm25": 49.1
+        },
+        {
+          "hour": 14,
+          "quickUg": 144.9,
+          "hourlyUg": 159.2,
+          "meanPm25": 30.8
+        },
+        {
+          "hour": 18,
+          "quickUg": 187.6,
+          "hourlyUg": 232.4,
+          "meanPm25": 44.9
+        }
+      ]
+    },
+    {
+      "date": "2025-12-13",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 32,
+        "to": 55.5,
+        "delta": 23.5
+      },
+      "hourly": [
+        54,
+        53.25,
+        51,
+        51,
+        51.5,
+        52.75,
+        53,
+        56,
+        56,
+        43.333,
+        33.25,
+        23.5,
+        17.75,
+        14,
+        14.5,
+        16.333,
+        18.5,
+        21,
+        32,
+        44.75,
+        55.5,
+        50.333,
+        41.5,
+        36,
+        35
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 274.3,
+          "hourlyUg": 285.9,
+          "meanPm25": 55.3
+        },
+        {
+          "hour": 10,
+          "quickUg": 172.1,
+          "hourlyUg": 127,
+          "meanPm25": 24.5
+        },
+        {
+          "hour": 14,
+          "quickUg": 75,
+          "hourlyUg": 84.9,
+          "meanPm25": 16.4
+        },
+        {
+          "hour": 18,
+          "quickUg": 165.6,
+          "hourlyUg": 228.7,
+          "meanPm25": 44.3
+        }
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 49.333,
+        "to": 72.75,
+        "delta": 23.417
+      },
+      "hourly": [
+        69,
+        69.25,
+        70,
+        70.25,
+        73,
+        82.25,
+        96.5,
+        103.25,
+        76.5,
+        55.75,
+        50,
+        45.5,
+        48.25,
+        43,
+        43.75,
+        44.25,
+        39.75,
+        44,
+        49.333,
+        53.25,
+        72.75,
+        79.75,
+        65,
+        59,
+        63
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 499.4,
+          "hourlyUg": 491.4,
+          "meanPm25": 94.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 258.8,
+          "hourlyUg": 244.8,
+          "meanPm25": 47.3
+        },
+        {
+          "hour": 14,
+          "quickUg": 226.4,
+          "hourlyUg": 222.6,
+          "meanPm25": 43
+        },
+        {
+          "hour": 18,
+          "quickUg": 255.3,
+          "hourlyUg": 295.3,
+          "meanPm25": 57.1
+        }
+      ]
+    },
+    {
+      "date": "2025-12-13",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 19,
+        "from": 52.333,
+        "to": 75.5,
+        "delta": 23.167
+      },
+      "hourly": [
+        144,
+        145.5,
+        129.75,
+        69,
+        70.5,
+        74.5,
+        72.25,
+        68.75,
+        65,
+        77,
+        55.75,
+        38,
+        31.5,
+        30,
+        29.5,
+        28.25,
+        31,
+        35,
+        52.333,
+        75.5,
+        62.25,
+        54.75,
+        75.75,
+        116.5,
+        56
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 373.9,
+          "hourlyUg": 355.6,
+          "meanPm25": 68.7
+        },
+        {
+          "hour": 10,
+          "quickUg": 288.5,
+          "hourlyUg": 211.5,
+          "meanPm25": 40.8
+        },
+        {
+          "hour": 14,
+          "quickUg": 152.7,
+          "hourlyUg": 151.3,
+          "meanPm25": 29.3
+        },
+        {
+          "hour": 18,
+          "quickUg": 270.8,
+          "hourlyUg": 343.6,
+          "meanPm25": 66.4
+        }
+      ]
+    },
+    {
+      "date": "2026-11-15",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 65.75,
+        "to": 87.667,
+        "delta": 21.917
+      },
+      "hourly": [
+        41,
+        43.25,
+        50.25,
+        48.75,
+        43,
+        45.25,
+        47,
+        49.5,
+        48,
+        47.333,
+        45.75,
+        45.75,
+        48,
+        48.667,
+        49.75,
+        49.25,
+        52.25,
+        60.5,
+        65.75,
+        68,
+        87.667,
+        90,
+        86.5,
+        85,
+        82
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 243.2,
+          "hourlyUg": 251,
+          "meanPm25": 48.5
+        },
+        {
+          "hour": 10,
+          "quickUg": 236.8,
+          "hourlyUg": 239.6,
+          "meanPm25": 46.3
+        },
+        {
+          "hour": 14,
+          "quickUg": 257.5,
+          "hourlyUg": 259.3,
+          "meanPm25": 50.1
+        },
+        {
+          "hour": 18,
+          "quickUg": 340.3,
+          "hourlyUg": 374,
+          "meanPm25": 72.4
+        }
+      ]
+    },
+    {
+      "date": "2025-10-22",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 12.75,
+        "to": 32.25,
+        "delta": 19.5
+      },
+      "hourly": [
+        19,
+        19,
+        15.25,
+        12.5,
+        11.5,
+        13,
+        12.75,
+        10.75,
+        6.5,
+        5.25,
+        6,
+        7.25,
+        11,
+        11,
+        8,
+        13,
+        12.25,
+        10.5,
+        12.75,
+        17.25,
+        32.25,
+        55.25,
+        45.75,
+        27.5,
+        10
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 66,
+          "hourlyUg": 52.8,
+          "meanPm25": 10.2
+        },
+        {
+          "hour": 10,
+          "quickUg": 31.1,
+          "hourlyUg": 40.7,
+          "meanPm25": 7.9
+        },
+        {
+          "hour": 14,
+          "quickUg": 41.4,
+          "hourlyUg": 59.8,
+          "meanPm25": 11.6
+        },
+        {
+          "hour": 18,
+          "quickUg": 66,
+          "hourlyUg": 102.5,
+          "meanPm25": 19.9
+        }
+      ]
+    },
+    {
+      "date": "2025-12-12",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 40.333,
+        "to": 59.5,
+        "delta": 19.167
+      },
+      "hourly": [
+        54,
+        52,
+        45,
+        42.5,
+        44.75,
+        47.25,
+        49.25,
+        53.25,
+        54,
+        52.75,
+        49,
+        47.75,
+        43.25,
+        39.75,
+        35.25,
+        32,
+        31,
+        32,
+        40.333,
+        52,
+        59.5,
+        55,
+        45.333,
+        50.25,
+        54
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 254.9,
+          "hourlyUg": 271.3,
+          "meanPm25": 52.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 253.6,
+          "hourlyUg": 243,
+          "meanPm25": 46.9
+        },
+        {
+          "hour": 14,
+          "quickUg": 182.4,
+          "hourlyUg": 168.6,
+          "meanPm25": 32.6
+        },
+        {
+          "hour": 18,
+          "quickUg": 208.7,
+          "hourlyUg": 263.5,
+          "meanPm25": 51
+        }
+      ]
+    },
+    {
+      "date": "2025-10-17",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": false,
+      "rise": {
+        "start": 10,
+        "end": 11,
+        "from": 23.095,
+        "to": 42.093,
+        "delta": 18.998000000000005
+      },
+      "hourly": [
+        15.15,
+        15.23,
+        14.738,
+        14.91,
+        15.337,
+        14.38,
+        13.673,
+        14.357,
+        15.747,
+        17.528,
+        23.095,
+        42.093,
+        31.365,
+        23.443,
+        21.483,
+        19.073,
+        19.23,
+        16.805,
+        15.3,
+        14.923,
+        14.683,
+        14.96,
+        15.407,
+        19.048,
+        18.67
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 70.8,
+          "hourlyUg": 75.2,
+          "meanPm25": 14.5
+        },
+        {
+          "hour": 10,
+          "quickUg": 119.5,
+          "hourlyUg": 179.4,
+          "meanPm25": 34.7
+        },
+        {
+          "hour": 14,
+          "quickUg": 111.2,
+          "hourlyUg": 102,
+          "meanPm25": 19.7
+        },
+        {
+          "hour": 18,
+          "quickUg": 79.2,
+          "hourlyUg": 77.4,
+          "meanPm25": 15
+        }
+      ]
+    },
+    {
+      "date": "2026-10-10",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 36.5,
+        "to": 55,
+        "delta": 18.5
+      },
+      "hourly": [
+        30.5,
+        23.5,
+        25,
+        26.5,
+        31,
+        31.75,
+        35.25,
+        40,
+        41.5,
+        36.5,
+        34.75,
+        34.25,
+        34,
+        31.25,
+        32.75,
+        33.75,
+        30.25,
+        32.25,
+        36.5,
+        42.5,
+        55,
+        55.25,
+        62.75,
+        53.5,
+        45.5
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 182.4,
+          "hourlyUg": 202.7,
+          "meanPm25": 39.2
+        },
+        {
+          "hour": 10,
+          "quickUg": 179.8,
+          "hourlyUg": 177.6,
+          "meanPm25": 34.3
+        },
+        {
+          "hour": 14,
+          "quickUg": 169.5,
+          "hourlyUg": 168.9,
+          "meanPm25": 32.6
+        },
+        {
+          "hour": 18,
+          "quickUg": 188.9,
+          "hourlyUg": 228.1,
+          "meanPm25": 44.1
+        }
+      ]
+    },
+    {
+      "date": "2025-12-08",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 37.333,
+        "to": 55.333,
+        "delta": 18
+      },
+      "hourly": [
+        111,
+        140.25,
+        186,
+        61,
+        61.5,
+        52.667,
+        52,
+        57,
+        57.5,
+        77.75,
+        90.75,
+        42.75,
+        39.333,
+        27,
+        26.5,
+        28.667,
+        24,
+        29,
+        37.333,
+        51,
+        55.333,
+        61.333,
+        65,
+        61.75,
+        74
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 269.1,
+          "hourlyUg": 289.1,
+          "meanPm25": 55.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 469.6,
+          "hourlyUg": 279.4,
+          "meanPm25": 53.9
+        },
+        {
+          "hour": 14,
+          "quickUg": 137.1,
+          "hourlyUg": 139.6,
+          "meanPm25": 27
+        },
+        {
+          "hour": 18,
+          "quickUg": 193.2,
+          "hourlyUg": 251.6,
+          "meanPm25": 48.7
+        }
+      ]
+    },
+    {
+      "date": "2026-10-09",
+      "ground": "st-johns",
+      "station": "Silk Board, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 19,
+        "from": 42,
+        "to": 59.75,
+        "delta": 17.75
+      },
+      "hourly": [
+        16.25,
+        14.75,
+        17.5,
+        20.5,
+        26.25,
+        31,
+        33,
+        31,
+        34,
+        34,
+        34,
+        33.25,
+        31.5,
+        30.75,
+        29.5,
+        42.75,
+        32.75,
+        32.75,
+        42,
+        59.75,
+        54.75,
+        61.25,
+        38.5,
+        38.25,
+        30.5
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 170.8,
+          "hourlyUg": 166.9,
+          "meanPm25": 32.3
+        },
+        {
+          "hour": 10,
+          "quickUg": 176,
+          "hourlyUg": 170.8,
+          "meanPm25": 33
+        },
+        {
+          "hour": 14,
+          "quickUg": 152.7,
+          "hourlyUg": 191.2,
+          "meanPm25": 36.9
+        },
+        {
+          "hour": 18,
+          "quickUg": 217.4,
+          "hourlyUg": 279.7,
+          "meanPm25": 54.1
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 48.5,
+        "to": 65.5,
+        "delta": 17
+      },
+      "hourly": [
+        66,
+        63.25,
+        53.75,
+        53,
+        59,
+        50.75,
+        77,
+        79,
+        88.75,
+        89.75,
+        59.5,
+        58.75,
+        51.25,
+        48.25,
+        45.5,
+        45,
+        48,
+        48,
+        48.5,
+        53,
+        65.5,
+        85.25,
+        110.75,
+        104,
+        78
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 398.5,
+          "hourlyUg": 418.7,
+          "meanPm25": 80.9
+        },
+        {
+          "hour": 10,
+          "quickUg": 307.9,
+          "hourlyUg": 295.4,
+          "meanPm25": 57.1
+        },
+        {
+          "hour": 14,
+          "quickUg": 235.5,
+          "hourlyUg": 237.4,
+          "meanPm25": 45.9
+        },
+        {
+          "hour": 18,
+          "quickUg": 251,
+          "hourlyUg": 284.3,
+          "meanPm25": 55
+        }
+      ]
+    },
+    {
+      "date": "2025-11-27",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": true,
+      "rise": {
+        "start": 14,
+        "end": 16,
+        "from": 37.823,
+        "to": 54.45,
+        "delta": 16.627000000000002
+      },
+      "hourly": [
+        48.13,
+        45.333,
+        45.76,
+        48.52,
+        46.768,
+        45.838,
+        43.745,
+        47.647,
+        46.718,
+        47.125,
+        44.698,
+        45.15,
+        44.865,
+        32.64,
+        37.823,
+        42.213,
+        54.45,
+        55.028,
+        55.823,
+        55.88,
+        59.905,
+        62.513,
+        60.425,
+        57.58,
+        61.32
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 226.4,
+          "hourlyUg": 240.3,
+          "meanPm25": 46.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 231.3,
+          "hourlyUg": 232.7,
+          "meanPm25": 45
+        },
+        {
+          "hour": 14,
+          "quickUg": 195.7,
+          "hourlyUg": 228.3,
+          "meanPm25": 44.2
+        },
+        {
+          "hour": 18,
+          "quickUg": 288.9,
+          "hourlyUg": 294.2,
+          "meanPm25": 56.9
+        }
+      ]
+    },
+    {
+      "date": "2026-10-30",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 31.5,
+        "to": 47.75,
+        "delta": 16.25
+      },
+      "hourly": [
+        29,
+        32,
+        42.75,
+        47.5,
+        47,
+        49,
+        45.75,
+        46.5,
+        48.5,
+        40.5,
+        39.5,
+        40.5,
+        37.25,
+        32.5,
+        33.25,
+        30.75,
+        30,
+        30.25,
+        31.5,
+        36.5,
+        47.75,
+        51.25,
+        55.25,
+        56,
+        37
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 236.8,
+          "hourlyUg": 242.2,
+          "meanPm25": 46.8
+        },
+        {
+          "hour": 10,
+          "quickUg": 204.4,
+          "hourlyUg": 204.1,
+          "meanPm25": 39.4
+        },
+        {
+          "hour": 14,
+          "quickUg": 172.1,
+          "hourlyUg": 161.4,
+          "meanPm25": 31.2
+        },
+        {
+          "hour": 18,
+          "quickUg": 163,
+          "hourlyUg": 196.7,
+          "meanPm25": 38.1
+        }
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "ground": "chinnaswamy",
+      "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+      "replayable": false,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 46.75,
+        "to": 62.75,
+        "delta": 16
+      },
+      "hourly": [
+        55,
+        56.25,
+        61.5,
+        65.75,
+        66.5,
+        72,
+        72.25,
+        66,
+        68.75,
+        59,
+        56.75,
+        48.25,
+        50.75,
+        65.5,
+        39.5,
+        37,
+        35.25,
+        40,
+        46.75,
+        58.25,
+        62.75,
+        70,
+        58,
+        58,
+        88
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 373.9,
+          "hourlyUg": 353.2,
+          "meanPm25": 68.3
+        },
+        {
+          "hour": 10,
+          "quickUg": 293.7,
+          "hourlyUg": 264,
+          "meanPm25": 51
+        },
+        {
+          "hour": 14,
+          "quickUg": 204.4,
+          "hourlyUg": 192.5,
+          "meanPm25": 37.2
+        },
+        {
+          "hour": 18,
+          "quickUg": 241.9,
+          "hourlyUg": 292.2,
+          "meanPm25": 56.5
+        }
+      ]
+    },
+    {
+      "date": "2025-12-10",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 43.098,
+        "to": 58.898,
+        "delta": 15.800000000000004
+      },
+      "hourly": [
+        52.6,
+        59.24,
+        55.108,
+        61.137,
+        58.73,
+        50.537,
+        55.533,
+        58.09,
+        61.912,
+        64.933,
+        65.07,
+        59.62,
+        64.507,
+        54.438,
+        53.198,
+        48.51,
+        44.735,
+        42.857,
+        43.098,
+        49.865,
+        58.898,
+        58.85,
+        57.933,
+        60.602,
+        58.61
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 287.4,
+          "hourlyUg": 302.2,
+          "meanPm25": 58.4
+        },
+        {
+          "hour": 10,
+          "quickUg": 336.7,
+          "hourlyUg": 321.9,
+          "meanPm25": 62.2
+        },
+        {
+          "hour": 14,
+          "quickUg": 275.3,
+          "hourlyUg": 252.3,
+          "meanPm25": 48.7
+        },
+        {
+          "hour": 18,
+          "quickUg": 223,
+          "hourlyUg": 260.8,
+          "meanPm25": 50.4
+        }
+      ]
+    },
+    {
+      "date": "2025-12-13",
+      "ground": "sarakki",
+      "station": "BTM Layout, Bengaluru - CPCB",
+      "replayable": true,
+      "rise": {
+        "start": 18,
+        "end": 20,
+        "from": 44.59,
+        "to": 59.86,
+        "delta": 15.269999999999996
+      },
+      "hourly": [
+        70.09,
+        63.038,
+        57.047,
+        70.953,
+        57.465,
+        56.305,
+        55.698,
+        68.943,
+        62.675,
+        61.37,
+        62.052,
+        55.957,
+        56.912,
+        43.475,
+        42.065,
+        46.667,
+        49.515,
+        45.413,
+        44.59,
+        52.578,
+        59.86,
+        58.683,
+        56.098,
+        55.93,
+        51.99
+      ],
+      "presets": [
+        {
+          "hour": 6,
+          "quickUg": 288.2,
+          "hourlyUg": 331.5,
+          "meanPm25": 64.1
+        },
+        {
+          "hour": 10,
+          "quickUg": 321.1,
+          "hourlyUg": 298.7,
+          "meanPm25": 57.7
+        },
+        {
+          "hour": 14,
+          "quickUg": 217.7,
+          "hourlyUg": 239.1,
+          "meanPm25": 46.2
+        },
+        {
+          "hour": 18,
+          "quickUg": 230.8,
+          "hourlyUg": 271,
+          "meanPm25": 52.4
+        }
+      ]
+    }
+  ]
+}

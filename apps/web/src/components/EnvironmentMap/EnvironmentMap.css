@@ -1,0 +1,43 @@
+.caw-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.caw-wind-pill {
+  font-size: 0.72rem;
+  color: var(--beam);
+  border: 1px solid var(--line);
+  background: var(--ink-deep);
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-pill);
+}
+
+.caw-map-frame {
+  margin-top: 0.75rem;
+  background: var(--ink-deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.caw-map-svg {
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  display: block;
+}
+
+.caw-map-node {
+  cursor: pointer;
+}
+
+.caw-map-caption {
+  margin-top: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}

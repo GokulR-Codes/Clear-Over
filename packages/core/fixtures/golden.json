@@ -1,0 +1,437 @@
+{
+ "contractVersion": "1.0.0",
+ "date": "2026-12-19",
+ "toleranceUg": 0.05,
+ "note": "Synthetic demonstration data. expected = §4 oracle, actual = engine output.",
+ "quick": [
+  {
+   "groundId": "ground-a",
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 95,
+   "expected": 491.6,
+   "actual": 491.6
+  },
+  {
+   "groundId": "ground-a",
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 65,
+   "expected": 336.4,
+   "actual": 336.4
+  },
+  {
+   "groundId": "ground-a",
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 42,
+   "expected": 217.4,
+   "actual": 217.4
+  },
+  {
+   "groundId": "ground-a",
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 80,
+   "expected": 414,
+   "actual": 414
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 124,
+   "expected": 641.7,
+   "actual": 641.7
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 85,
+   "expected": 439.9,
+   "actual": 439.9
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 75,
+   "expected": 388.1,
+   "actual": 388.1
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 104,
+   "expected": 538.2,
+   "actual": 538.2
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 74,
+   "expected": 383,
+   "actual": 383
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 51,
+   "expected": 263.9,
+   "actual": 263.9
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 33,
+   "expected": 170.8,
+   "actual": 170.8
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 62,
+   "expected": 320.9,
+   "actual": 320.9
+  }
+ ],
+ "hourly": [
+  {
+   "groundId": "ground-a",
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 89.3,
+   "expected": 462.1,
+   "actual": 462.1
+  },
+  {
+   "groundId": "ground-a",
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 56.5,
+   "expected": 292.6,
+   "actual": 292.6
+  },
+  {
+   "groundId": "ground-a",
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 48.3,
+   "expected": 249.5,
+   "actual": 249.5
+  },
+  {
+   "groundId": "ground-a",
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 84,
+   "expected": 434.7,
+   "actual": 434.7
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 116.3,
+   "expected": 601.8,
+   "actual": 601.8
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 73.8,
+   "expected": 381.9,
+   "actual": 381.9
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 114,
+   "expected": 589.9,
+   "actual": 589.9
+  },
+  {
+   "groundId": "ground-b",
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 109.3,
+   "expected": 565.4,
+   "actual": 565.4
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 69.5,
+   "expected": 359.8,
+   "actual": 359.8
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 44.3,
+   "expected": 229.2,
+   "actual": 229.2
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 37.8,
+   "expected": 195.2,
+   "actual": 195.2
+  },
+  {
+   "groundId": "ground-c",
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "running",
+    "batting",
+    "fielding"
+   ],
+   "pm25": 65.5,
+   "expected": 338.9,
+   "actual": 338.9
+  }
+ ],
+ "altOrderGroundA": [
+  {
+   "startMinute": 360,
+   "order": [
+    "warmup",
+    "batting",
+    "running",
+    "fielding"
+   ],
+   "expected": 458,
+   "actual": 458
+  },
+  {
+   "startMinute": 600,
+   "order": [
+    "warmup",
+    "batting",
+    "running",
+    "fielding"
+   ],
+   "expected": 287,
+   "actual": 287
+  },
+  {
+   "startMinute": 840,
+   "order": [
+    "warmup",
+    "batting",
+    "running",
+    "fielding"
+   ],
+   "expected": 254,
+   "actual": 254
+  },
+  {
+   "startMinute": 1080,
+   "order": [
+    "warmup",
+    "batting",
+    "running",
+    "fielding"
+   ],
+   "expected": 436.9,
+   "actual": 436.9
+  }
+ ],
+ "bestReorderGroundA": [
+  {
+   "startMinute": 360,
+   "order": "warmup>batting>fielding>running",
+   "expectedOrder": "warmup>batting>fielding>running",
+   "expected": 455.6,
+   "actual": 455.6,
+   "savedPct": 1.4,
+   "meaningful": false
+  },
+  {
+   "startMinute": 600,
+   "order": "warmup>batting>fielding>running",
+   "expectedOrder": "warmup>batting>fielding>running",
+   "expected": 284.9,
+   "actual": 284.9,
+   "savedPct": 2.6,
+   "meaningful": true
+  },
+  {
+   "startMinute": 840,
+   "order": "warmup>running>fielding>batting",
+   "expectedOrder": "warmup>running>fielding>batting",
+   "expected": 247.3,
+   "actual": 247.3,
+   "savedPct": 0.9,
+   "meaningful": false
+  },
+  {
+   "startMinute": 1080,
+   "order": "warmup>running>batting>fielding",
+   "expectedOrder": "warmup>running>batting>fielding",
+   "expected": 434.7,
+   "actual": 434.7,
+   "savedPct": 0,
+   "meaningful": false
+  }
+ ],
+ "perActivityGroundA2pmQuick": {
+  "warmup": 12.6,
+  "running": 81.9,
+  "batting": 66.2,
+  "fielding": 56.7
+ },
+ "windowGapGroundA": {
+  "biggestSavingUg": 274.2,
+  "biggestSavingPct": 55.8,
+  "lowestStartMinute": 840
+ },
+ "aha": {
+  "groundId": "ground-b",
+  "startMinute": 840,
+  "quick": 388.1,
+  "hourly": 589.9
+ },
+ "demoEvent": {
+  "event": {
+   "kind": "burning",
+   "startMinute": 780,
+   "endMinute": 1020,
+   "addedPm25": 90,
+   "label": "Waste burning reported upwind"
+  },
+  "groundId": "ground-a",
+  "planTotalBefore": 249.5,
+  "planTotalAfter": 599.2,
+  "bestStartBefore": 765,
+  "bestStartAfter": 675
+ }
+}

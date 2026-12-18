@@ -1,0 +1,41 @@
+{
+  "seasons": [
+    [
+      "2025-10-01",
+      "2026-01-31"
+    ],
+    [
+      "2026-10-01",
+      "2026-12-17"
+    ]
+  ],
+  "files": 522,
+  "sha256": "38b919800c7ff644533734de06dee4beb606b23b8ba2598394f674996083778a",
+  "fetchedAt": "2026-12-18T16:57:55.945Z",
+  "osmAt": "2026-12-18T16:57:50Z",
+  "stations": {
+    "st-johns": {
+      "incomplete": 135,
+      "invalid": 0,
+      "flat": 0,
+      "eligible": 66,
+      "observations": 13111
+    },
+    "chinnaswamy": {
+      "incomplete": 101,
+      "invalid": 0,
+      "flat": 0,
+      "eligible": 100,
+      "observations": 13657
+    },
+    "sarakki": {
+      "incomplete": 116,
+      "invalid": 0,
+      "flat": 0,
+      "eligible": 85,
+      "observations": 12521
+    }
+  },
+  "sharedDates": 38,
+  "trainingHours": 10799
+}

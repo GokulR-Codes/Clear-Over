@@ -1,0 +1,48 @@
+.co-cursor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.co-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--beam);
+  opacity: 0.72;
+  will-change: transform;
+  box-shadow: 0 0 12px rgba(200, 255, 61, 0.55);
+}
+
+.co-click-ripple {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--beam);
+  animation: co-ripple-out 420ms var(--ease-out) forwards;
+}
+
+@keyframes co-ripple-out {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(4.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .co-cursor-layer {
+    display: none;
+  }
+}

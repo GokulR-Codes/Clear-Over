@@ -1,0 +1,54 @@
+.caw-timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.caw-timeline-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 0.85rem;
+  background: var(--ink-deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+
+.caw-timeline-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.caw-empty-chart {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+.caw-timeline-details {
+  margin-top: 0.75rem;
+  font-size: 0.84rem;
+}
+
+.caw-timeline-details summary {
+  cursor: pointer;
+  color: var(--beam);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.caw-timeline-details table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+.caw-timeline-details th,
+.caw-timeline-details td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}

@@ -1,0 +1,93 @@
+.caw-start-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.caw-start-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.caw-start-clock {
+  color: var(--beam);
+  font-size: 0.95rem;
+}
+
+.caw-day-arc {
+  width: 100%;
+  height: 48px;
+  display: block;
+  background: rgba(6, 10, 14, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.caw-start-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.caw-start-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 48px;
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+  text-align: center;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.caw-start-preset[data-state='selected'] {
+  background: var(--beam);
+  color: var(--ink);
+  border-color: var(--beam);
+}
+
+.caw-start-preset[data-state='disabled'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.caw-preset-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.caw-start-preset small {
+  font-size: 0.64rem;
+  opacity: 0.82;
+}
+
+.caw-start-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.caw-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.caw-limit-alert {
+  font-size: 0.82rem;
+  color: var(--smog);
+  border: 1px solid rgba(255, 77, 61, 0.5);
+  background: rgba(255, 77, 61, 0.1);
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+}

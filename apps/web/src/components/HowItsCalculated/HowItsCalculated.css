@@ -1,0 +1,51 @@
+.caw-formula {
+  margin-top: 0.65rem;
+  font-size: 0.84rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--ink-deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.caw-units {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.caw-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.8rem;
+}
+
+.caw-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.caw-table-wrap th,
+.caw-table-wrap td {
+  text-align: left;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.caw-table-wrap thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.caw-table-wrap tfoot {
+  background: rgba(200, 255, 61, 0.06);
+  color: var(--beam);
+  font-weight: 700;
+}
+
+.caw-calc-footnote {
+  margin-top: 0.7rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
