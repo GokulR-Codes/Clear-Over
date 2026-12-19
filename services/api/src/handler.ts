@@ -15,6 +15,7 @@ import { EngineError, compareWindows, optimize, simulate } from './engine';
 import { RequestError } from './errors';
 import { getDay, getForecasts, getSeries, listAlerts } from './evidence-service';
 import { getCityForecasts, listIndiaCities } from './india-service';
+import { compareGrounds } from './ground-comparison';
 import { readPlan, savePlan } from './plans';
 import { nowIST } from './time';
 import { checkPlan, dateSchema, ground, parseBody } from './validation';
@@ -49,6 +50,7 @@ async function route(event: HttpEvent) {
     if (path === '/health') return json({ ok: true, contract: CONTRACT_VERSION, time: nowIST() });
     if (path === '/grounds') return json(grounds);
     if (path === '/india/cities') return json(listIndiaCities());
+    if (path === '/india/compare') return json(await compareGrounds(query));
     if (path === '/india/forecasts') return json(await getCityForecasts(query?.city));
     if (path === '/forecasts') return json(await getForecasts());
     const band = /^\/grounds\/([^/]+)\/forecast$/.exec(path);

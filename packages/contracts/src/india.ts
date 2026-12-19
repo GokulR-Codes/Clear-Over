@@ -3,6 +3,36 @@
 
 export type RegionKind = 'state' | 'ut';
 
+export interface GroundEstimate {
+  monitor: {
+    id: string;
+    station: string;
+    station_last_reported_utc: string;
+    age_min: number;
+    km: number;
+    provider: { name: string };
+    licenses: unknown;
+  };
+  p50: number;
+  intervals: Record<'50' | '80' | '90', [number, number]>;
+  p_below: number;
+  ess: number;
+  calibration_warning: 'LOW_SUPPORT' | 'OUTSIDE_LAG_RANGE' | null;
+}
+
+export type GroundComparison = { decision: 'INDETERMINATE'; reason: string } | {
+  decision: 'PLAY_GROUND_A' | 'PLAY_GROUND_B' | 'INDETERMINATE';
+  at: string;
+  issued: string;
+  model: string;
+  wrapper: string;
+  p_a_cleaner: number;
+  threshold: number;
+  grounds: GroundEstimate[];
+  curve: { at: string; probabilities: number[]; warnings: (string | null)[] }[];
+  best: { id: string; at: string; probability: number } | null;
+};
+
 export interface IndiaVenue {
   id: string;
   name: string;

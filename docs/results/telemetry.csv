@@ -1,0 +1,2 @@
+winner,start,end,fit_seconds,wrapper,stations,cities,hours,artifact_bytes,bundle_bytes,poll_at,poll_calls,poll_stations,poll_cities,local_city_ms,lambda_cold_ms,lambda_warm_ms
+M2-adv,498960.0,499272.0,121.61587760000111,U2,303,45,2609136,185027,178176981,2026-12-19T18:44:14.696916Z,15,427,40,323.25084999683895,NOT RUN,NOT RUN

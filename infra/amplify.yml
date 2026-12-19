@@ -1,0 +1,17 @@
+# Optional Amplify Hosting build. Set VITE_API_BASE to a same-origin /api/v1 rewrite.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm run build -w @cleanair/web
+  artifacts:
+    baseDirectory: apps/web/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - ~/.npm/**/*

@@ -1,6 +1,8 @@
 # Clear Over · Clean Air Window
 
-Clear Over compares estimated PM2.5 inhalation across Bengaluru cricket practice times and drill orders while keeping training minutes fixed.
+Clear Over compares estimated PM2.5 inhalation across Indian cricket grounds, practice times and drill orders while keeping training minutes fixed.
+
+The [India monitor comparison](docs/INDIA.md) adds uncertainty intervals and a 24-hour threshold curve to forecast dates. The existing planner and Bengaluru replay work without a key. See the [held-out results](docs/EVIDENCE.md) before interpreting ground comparisons. The model abstained on every tested pair.
 
 At the Silk Board monitor on 8 November 2026, hourly PM2.5 rose from 50.25 µg/m³ at 18:00 to 225.5 µg/m³ at 20:00 IST. For the default two-hour plan at St. John's Grounds, using only the starting concentration gives **260.0 µg**. Following the hourly curve gives **589.3 µg**. The station is 1.313 km away. The cause of the rise is unknown.
 

@@ -1,0 +1,16 @@
+{
+  "catalogue": "packages/contracts/src/india.ts",
+  "radius_km": 50,
+  "threshold": 60,
+  "poll_minutes": 30,
+  "max_age_hr": 12,
+  "ceiling": 1500,
+  "ess_min": 20,
+  "windows": [
+    "2025-10-01T00:00:00Z", "2026-11-20T00:00:00Z",
+    "2026-12-03T00:00:00Z", "2026-12-16T00:00:00Z"
+  ],
+  "lags": [0, 1, 3, 6, 12],
+  "distances": [0, 3, 5, 10],
+  "seed": 178
+}

@@ -42,6 +42,12 @@ afterEach(() => {
 });
 
 describe('HTTP API v2', () => {
+  it('validates catalogue membership and abstains without a current monitor snapshot', async () => {
+    const path = '/india/compare?city=new-delhi&a=del-kotla&date=2026-12-20&start=360&b=';
+    expect((await call(path + 'st-johns')).statusCode).toBe(400);
+    expect((await call(path + 'del-kotla')).statusCode).toBe(400);
+    expect((await call(path + 'del-palam')).data.decision).toBe('INDETERMINATE');
+  });
   it('serves JSON at the versioned routes and uses IST across midnight', async () => {
     expect(store).toBeInstanceOf(MemoryStore);
     expect(nowIST(Date.UTC(2026, 11, 31, 18, 30))).toBe('2027-01-01T00:00:00.000+05:30');

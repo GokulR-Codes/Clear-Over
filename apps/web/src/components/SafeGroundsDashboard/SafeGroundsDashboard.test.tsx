@@ -106,7 +106,9 @@ describe('SafeGroundsDashboard calculation brief & replay fallback', () => {
     );
 
     const brief = screen.getByLabelText('Why this ground and how metrics are calculated');
-    expect(brief.textContent).toContain("Why St. John's Grounds is today's cleaner pick");
+    expect(brief.textContent).toContain("How St. John's Grounds compares right now");
+    expect(document.querySelector('[aria-label="Second ground"]')).toBeTruthy();
+    expect(document.querySelector('.sgd-badge.is-prescribed')).toBeNull();
     expect(brief.textContent).toContain('less pollution entering your lungs');
     expect(brief.textContent).toContain('980 m');
     expect(brief.textContent).toContain('16 km/h');

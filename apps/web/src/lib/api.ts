@@ -1,4 +1,5 @@
 import type { Day } from '@cleanair/forecast';
+import type { GroundComparison } from '@cleanair/contracts/india';
 import type {
   Alert,
   ApiError,
@@ -89,6 +90,8 @@ async function request<T>(path: string, init: RequestInit = {}, signal?: AbortSi
 }
 
 export const api = {
+  getGroundComparison: (query: string, signal?: AbortSignal) =>
+    request<GroundComparison>('/india/compare?' + query, {}, signal),
   health: (signal?: AbortSignal) =>
     request<{ ok: true; contract: string; time: string }>('/health', {}, signal),
   getGrounds: (signal?: AbortSignal) => request<Ground[]>('/grounds', {}, signal),

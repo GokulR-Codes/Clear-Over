@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -51,6 +52,34 @@ export class CleanAirStack extends Stack {
       return fn;
     };
     const apiFn = makeFunction('Api', 'handler.ts');
+    const parameter = this.node.tryGetContext('openAQParameter') as string | undefined;
+    if (parameter) {
+      if (!/^\/[a-zA-Z0-9_.\/-]+$/.test(parameter)) throw Error('Expected an SSM parameter path.');
+      const asset = join(root, '.cache/lambda');
+      const size = (path: string): number => statSync(path).isDirectory()
+        ? readdirSync(path).reduce((n, f) => n + size(join(path, f)), 0) : statSync(path).size;
+      if (!existsSync(join(asset, 'config/venues.json')) || size(asset) >= 262144000)
+        throw Error('Build a valid inference bundle with python -m src.lambda.package');
+      const config = JSON.parse(readFileSync(join(asset, 'config/city.yaml'), 'utf8'));
+      const poll = new lambda.Function(this, 'IndiaPoll', {
+        runtime: lambda.Runtime.PYTHON_3_12, architecture: lambda.Architecture.X86_64,
+        handler: 'src.lambda.handler.handler', code: lambda.Code.fromAsset(asset),
+        memorySize: 1536, timeout: Duration.minutes(10), reservedConcurrentExecutions: 1,
+        environment: {
+          TABLE_NAME: table.tableName, OPENAQ_PARAMETER: parameter,
+          AIR_CACHE: '/tmp/india', OPENBLAS_NUM_THREADS: '1',
+        },
+      });
+      table.grantReadWriteData(poll);
+      poll.addToRolePolicy(new iam.PolicyStatement({
+        actions: ['ssm:GetParameter'],
+        resources: [this.formatArn({ service: 'ssm', resource: 'parameter' + parameter })],
+      }));
+      new events.Rule(this, 'IndiaSchedule', {
+        schedule: events.Schedule.rate(Duration.minutes(config.poll_minutes)),
+        targets: [new targets.LambdaFunction(poll, { retryAttempts: 0 })],
+      });
+    }
     const refreshFn = makeFunction('Refresh', 'refresh.ts');
     new events.Rule(this, 'RefreshSchedule', {
       schedule: events.Schedule.rate(Duration.minutes(30)), targets: [new targets.LambdaFunction(refreshFn)],

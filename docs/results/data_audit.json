@@ -1,0 +1,106 @@
+{
+  "sources": [
+    {
+      "url": "https://github.com/Vonter/india-cpcb-aqi/releases/download/dataset/cpcb-air-quality-2025.parquet",
+      "sha256": "b59ef7eea21e6a0660de714931dd2e203a106e811e39ecb9915c090f87457bae"
+    },
+    {
+      "url": "https://github.com/Vonter/india-cpcb-aqi/releases/download/dataset/cpcb-air-quality-2026.parquet",
+      "sha256": "a26eba8978f59c607c14521abadcf78055674b068b99ab6a4dc05c00537e4ee6"
+    }
+  ],
+  "coordinate_source": "OpenAQ v3 /locations?iso=IN&parameters_id=2",
+  "catalogue_cities": 53,
+  "raw_station_names": 653,
+  "matched": 309,
+  "stations": 303,
+  "cities": 45,
+  "qc_quarters": {
+    "spike": 5,
+    "valid": 10171007,
+    "missing": 1026033,
+    "inversion": 2203,
+    "negative": 0
+  },
+  "stuck_hours": 19148,
+  "valid_hours": 2609136,
+  "missing_pm_pct": 9.1616240661873,
+  "hourly_gap_pct": 18.633564197391106,
+  "end_lag_hours": {
+    "0.0": 0.0,
+    "0.5": 0.0,
+    "0.9": 9.800000000000011,
+    "1.0": 9935.0
+  },
+  "quota": {
+    "openaq": [
+      [
+        60,
+        60
+      ],
+      [
+        3600,
+        2000
+      ]
+    ],
+    "meteo": [
+      [
+        60,
+        600
+      ],
+      [
+        3600,
+        5000
+      ],
+      [
+        86400,
+        9999
+      ],
+      [
+        2678400,
+        300000
+      ]
+    ],
+    "nasa": [
+      [
+        60,
+        30
+      ]
+    ]
+  },
+  "calls": {},
+  "windows": [
+    "2025-10-01T00:00:00Z",
+    "2026-11-20T00:00:00Z",
+    "2026-12-03T00:00:00Z",
+    "2026-12-16T00:00:00Z"
+  ],
+  "live": {
+    "at": "2026-12-19T18:44:14.696916Z",
+    "runtime": "local",
+    "cold": true,
+    "model": "M2-adv",
+    "cities": 40,
+    "stations": 427,
+    "qc": {
+      "deduplicated": 2,
+      "missing_wind": 79
+    },
+    "age_minutes": [
+      74.24,
+      89.24,
+      119.24,
+      659.24
+    ],
+    "calls": {
+      "openaq": 15
+    },
+    "rate_limit": {
+      "limit": 60.0,
+      "used": 15.0,
+      "remaining": 45.0,
+      "reset": 41.0
+    },
+    "median_city_ms": 323.25084999683895
+  }
+}

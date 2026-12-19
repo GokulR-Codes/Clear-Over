@@ -16,6 +16,7 @@ import { epochSeconds } from './time';
 
 type Key = { PK: string; SK: string };
 export type Item = Key & {
+  payload?: string;
   ttl?: number;
   version?: number;
   days?: Day[];

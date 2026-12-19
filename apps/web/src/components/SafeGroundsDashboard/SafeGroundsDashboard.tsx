@@ -5,6 +5,7 @@ import type { VenueAlert, VenueAssessment } from '@cleanair/core';
 import { addDaysYmd, formatDateHeader, formatUg, istClock } from '../../lib/format';
 import { StartTimeControl } from '../StartTimeControl/StartTimeControl';
 import './SafeGroundsDashboard.css';
+import { GroundComparisonPanel } from './GroundComparisonPanel';
 
 export interface DateOptionMeta {
   date: string;
@@ -289,7 +290,10 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
             )}
           </div>
 
-          {alert && (
+          {current && currentMeta?.kind === 'forecast' && (
+            <GroundComparisonPanel city={city} venue={current.id} date={date} start={startMinute} />
+          )}
+          {alert && (alert.kind === 'shift-time' || currentMeta?.kind !== 'forecast') && (
             <div className="sgd-alert" role="alert" data-slot="venue-alert">
               <div className="sgd-alert-head">
                 <span aria-hidden="true">⚠</span>
@@ -325,7 +329,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
             <div className="sgd-venues" aria-label="Ranked venues">
               <div className="sgd-col-head">
                 <h2>Available grounds</h2>
-                <small>Ranked safest first</small>
+                <small>Lowest estimated dose first</small>
               </div>
               <div className="sgd-venue-list">
                 {ranked.map((v) => (
@@ -343,7 +347,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                         <span className="sgd-rank">#{v.rank}</span>
                         <strong>{v.name}</strong>
                         <div className="sgd-badges">
-                          {v.isPrescribed && <span className="sgd-badge is-prescribed">★ Best pick</span>}
+                          {v.isPrescribed && currentMeta?.kind !== 'forecast' && <span className="sgd-badge is-prescribed">★ Best pick</span>}
                           {v.isCurrent && <span className="sgd-badge is-selected">Selected</span>}
                         </div>
                       </div>
@@ -375,7 +379,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                         {istClock(current.endMinute)} IST
                       </span>
                       <h3>
-                        {current.rank === 1 && !current.sameGridShare
+                        {current.rank === 1 && !current.sameGridShare && currentMeta?.kind !== 'forecast'
                           ? `Why ${current.name} is today's cleaner pick`
                           : current.sameGridShare
                             ? `How ${current.name} scores at ${istClock(current.startMinute)} IST`

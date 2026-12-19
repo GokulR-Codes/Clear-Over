@@ -6,6 +6,14 @@
 .sgd-grid > * {
   min-width: 0;
 }
+.sgd-compare { grid-template-columns: minmax(0,1fr); font-size: 14px; line-height: 1.55; }
+.sgd-compare select { max-width: 100%; border: 1px solid #496273; padding: 6px; border-radius: 6px; color: inherit; background: #102231; }
+.sgd-compare small { color: #b7cad6; display: block; }
+.sgd-compare strong { color: var(--beam); }
+.sgd-hourly { overflow-x: auto; }
+.sgd-hourly th, .sgd-hourly td { padding: 6px 10px; text-align: left; white-space: nowrap; font-size: 12px; background: #142b39; }
+.sgd-hourly th:first-child { position: sticky; left: 0; min-width: 110px; max-width: 145px; white-space: normal; background: #1e394b; }
+.sgd-hourly .weak { color: #f7ce9c; }
 .sgd-topbar {
   display: flex;
   flex-wrap: wrap;
