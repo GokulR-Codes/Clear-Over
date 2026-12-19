@@ -10,7 +10,7 @@ export function ground(value: unknown) {
   if (!ids.has(id)) throw new RequestError('NOT_FOUND', 'Ground not found.');
   return id;
 }
-export const dateSchema = z.string().date();
+export const dateSchema = z.iso.date();
 export function checkPlan(plan: Plan, starts?: number[]) {
   ground(plan.groundId);
   dateSchema.parse(plan.date);

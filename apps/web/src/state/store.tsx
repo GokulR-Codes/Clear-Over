@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useReducer } from 'react';
+import React, { createContext, useEffect, useContext, useMemo, useReducer } from 'react';
 import {
   DAY_END_MINUTE,
   MAX_ACTIVITY_MIN,
@@ -10,8 +10,8 @@ import {
   type EstimationMode,
   type Ground,
   type Plan,
-} from '@cleanair/contracts';
-import { defaultPlan } from '../lib/engineAdapter';
+} from '@cleanair/contracts/constants';
+import { defaultPlan, validatePlan } from '../lib/engineAdapter';
 import { grounds, latestRecorded, snapshots, seriesFor, type Day } from '@cleanair/forecast';
 
 export interface AppState {
@@ -69,7 +69,7 @@ export function createInitialState(date = latestRecorded): AppState {
   };
 }
 
-export function appReducer(state: AppState, action: AppAction): AppState {
+function reducePlan(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_GROUND': {
       const groundId = action.groundId;
@@ -79,6 +79,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, plan, series, alerts: [], limitMessage: null };
     }
     case 'SET_START': {
+      if (!Number.isFinite(action.startMinute)) return { ...state, limitMessage: 'Choose a valid time.' };
       const snapped = Math.max(
         0,
         Math.min(DAY_END_MINUTE, Math.round(action.startMinute / STEP_MIN) * STEP_MIN),
@@ -89,10 +90,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         plan: { ...state.plan, startMinute: snapped },
-        limitMessage: null,
+        limitMessage: snapped === action.startMinute ? null : 'Adjusted to a valid five-minute step.',
       };
     }
     case 'SET_MINUTES': {
+      if (!Number.isFinite(action.minutes)) return { ...state, limitMessage: 'Enter valid minutes.' };
       const snapped = snapStep(action.minutes);
       const nextMinutes = { ...state.plan.minutes, [action.activityId]: snapped };
       const total = nextMinutes.warmup + nextMinutes.batting + nextMinutes.fielding + nextMinutes.running;
@@ -102,7 +104,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         plan: { ...state.plan, minutes: nextMinutes },
-        limitMessage: null,
+        limitMessage: snapped === action.minutes ? null : 'Use 0–90 minutes in five-minute steps.',
       };
     }
     case 'SET_ORDER': {
@@ -138,7 +140,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         plan,
         mode,
         series: seriesFor(plan.groundId, day),
-        days: { ...state.days, [day.date]: day },
+        limitMessage: null,
         alerts: [],
         pinned: day,
         sharedNotice: 'Loaded the saved plan and its original data snapshot.',
@@ -147,7 +149,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'FORECASTS': {
       const days = { ...state.days };
       for (const day of action.days) {
-        if (state.pinned?.date === day.date) continue;
+        if (days[day.date] && Date.parse(days[day.date]!.fetchedAt) > Date.parse(day.fetchedAt)) continue;
         days[day.date] = day;
       }
       const current = days[state.plan.date]!;
@@ -155,7 +157,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ...state,
         days,
         series:
-          current === state.days[state.plan.date] ? state.series : seriesFor(state.plan.groundId, current),
+          state.pinned || current === state.days[state.plan.date]
+            ? state.series
+            : seriesFor(state.plan.groundId, current),
       };
     }
     case 'SET_ALERTS':
@@ -167,13 +171,88 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'CLEAR_LIMIT_MESSAGE':
       return { ...state, limitMessage: null };
     case 'RESET':
-      const days = { ...state.days };
-      if (state.pinned) {
-        const original = snapshots[state.pinned.date];
-        if (original) days[state.pinned.date] = original;
-        else delete days[state.pinned.date];
-      }
-      return { ...createInitialState(), offline: state.offline, days };
+      return { ...createInitialState(), offline: state.offline, days: state.days };
+  }
+}
+
+export const LOCAL_PLAN = 'co_local_plan_v1';
+
+export function validDay(day: Day) {
+  if (
+    !day ||
+    !['recorded', 'forecast'].includes(day.kind) ||
+    !Number.isFinite(Date.parse(day.fetchedAt)) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(day.date)
+  )
+    return false;
+  try {
+    for (const ground of grounds) seriesFor(ground.id, day);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Saved readings never replace the working catalogue. Only a successful edit detaches a pin.
+export function appReducer(state: AppState, action: AppAction): AppState {
+  if (action.type === 'SHARED') {
+    try {
+      validatePlan(action.plan);
+      if (
+        action.plan.date !== action.day.date ||
+        !validDay(action.day) ||
+        !['quick', 'hourly'].includes(action.mode)
+      )
+        throw Error();
+      return reducePlan(state, action);
+    } catch {
+      return { ...state, sharedNotice: 'Invalid saved plan. Your local plan is unchanged.' };
+    }
+  }
+  if (
+    !['SET_GROUND', 'SET_START', 'SET_MINUTES', 'SET_ORDER', 'SET_MODE', 'APPLY_PLAN'].includes(action.type)
+  )
+    return reducePlan(state, action);
+  const newDate = action.type === 'APPLY_PLAN' ? action.plan.date : state.plan.date;
+  if (!state.days[newDate])
+    return { ...state, limitMessage: 'No current data for that day. Choose another date to edit this plan.' };
+  try {
+    const result = reducePlan(state, action);
+    if (state.plan === result.plan && state.mode === result.mode) return result;
+    validatePlan(result.plan);
+    if (!state.pinned) return result;
+    const series = seriesFor(result.plan.groundId, state.days[result.plan.date]!);
+    return {
+      ...result,
+      series,
+      pinned: null,
+      alerts: [],
+      sharedNotice: 'Editing a local copy with current readings. The saved link is unchanged.',
+    };
+  } catch {
+    return { ...state, limitMessage: 'Invalid plan. Check the venue, time and drills.' };
+  }
+}
+
+function restoreLocal() {
+  const state = createInitialState();
+  try {
+    const raw = sessionStorage.getItem(LOCAL_PLAN);
+    if (!raw) return state;
+    const { plan, mode, forecast } = JSON.parse(raw);
+    validatePlan(plan);
+    if (!['quick', 'hourly'].includes(mode)) return state;
+    if (
+      forecast?.kind === 'forecast' &&
+      forecast.date === plan.date &&
+      snapshots[plan.date]?.kind !== 'recorded' &&
+      validDay(forecast)
+    ) {
+      state.days = { ...state.days, [plan.date]: forecast };
+    }
+    return { ...state, plan, mode, series: seriesFor(plan.groundId, state.days[plan.date]!) };
+  } catch {
+    return state;
   }
 }
 
@@ -185,7 +264,35 @@ interface StoreValue {
 const StoreContext = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(appReducer, undefined, () => createInitialState());
+  const [state, dispatch] = useReducer(appReducer, undefined, restoreLocal);
+  const { plan, mode, pinned, days } = state;
+  useEffect(() => {
+    if (pinned) return;
+    const persist = () => {
+      const day = days[plan.date];
+      try {
+        sessionStorage.setItem(
+          LOCAL_PLAN,
+          JSON.stringify({ plan, mode, forecast: day?.kind === 'forecast' ? day : undefined }),
+        );
+      } catch {
+        /* Storage can be disabled or full. */
+      }
+    };
+    const timer = window.setTimeout(persist, 150);
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') persist();
+    };
+    window.addEventListener('pagehide', persist);
+    window.addEventListener('beforeunload', persist);
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pagehide', persist);
+      window.removeEventListener('beforeunload', persist);
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }, [plan, mode, pinned, days]);
   const value = useMemo(() => ({ state, dispatch }), [state]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

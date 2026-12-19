@@ -2,7 +2,7 @@ import {
   ACTIVITIES, ACTIVITY_IDS, DAY_END_MINUTE, MAX_ACTIVITY_MIN, SCENARIO_FACTORS, STEP_MIN,
   type ActivityDef, type ActivityId, type ActivityResult, type ConcentrationSeries, type EstimationMode,
   type Plan, type SimulationResult, type TimelinePoint,
-} from '@cleanair/contracts';
+} from '@cleanair/contracts/constants';
 import { EngineError } from './errors';
 import { roundHalfUp } from './round';
 import { interpolate, seriesValues, validateSeries } from './series';

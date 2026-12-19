@@ -111,3 +111,22 @@ export function PinIcon({ size = 14 }: IconProps) {
     </svg>
   );
 }
+
+export function SoundIcon({ on, size = 16 }: IconProps & { on: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" strokeLinejoin="round" />
+      {on ? (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" strokeLinecap="round" />
+          <path d="M18.5 6a8.5 8.5 0 0 1 0 12" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <line x1="21" y1="9" x2="15" y2="15" strokeLinecap="round" />
+          <line x1="15" y1="9" x2="21" y2="15" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}

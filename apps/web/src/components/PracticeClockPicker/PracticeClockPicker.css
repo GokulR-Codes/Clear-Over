@@ -1,0 +1,121 @@
+.pclk {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.pclk-digital {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pclk-digital strong {
+  font: 800 clamp(34px, 7vw, 46px)/1 var(--font-display);
+  color: var(--beam);
+  letter-spacing: 0.02em;
+}
+.pclk-period {
+  font: 700 13px var(--font-mono);
+  color: #cfe0ea;
+}
+.pclk-dial {
+  position: relative;
+  width: min(226px, 68vw);
+  aspect-ratio: 1;
+}
+.pclk-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pclk-hour {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #dce9f2;
+  font: 700 15px var(--font-mono);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, color 0.14s;
+}
+.pclk-hour:hover:not(:disabled) {
+  background: rgba(200, 255, 61, 0.16);
+  border-color: rgba(200, 255, 61, 0.5);
+  color: var(--beam);
+}
+.pclk-hour.is-active {
+  background: radial-gradient(circle at 32% 24%, #ff9d7b, #df281a 55%, #8f1018 100%);
+  color: #ffffff;
+  border: 2px solid #fff2df;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  font-weight: 800;
+}
+.pclk-hour:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+.pclk-ball {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+.pclk-subcontrols {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.pclk-ampm,
+.pclk-mins {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 3px;
+  background: #060d14;
+  border: 1px solid #2b4152;
+  gap: 3px;
+}
+.pclk-ampm button,
+.pclk-mins button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #b7cad6;
+  font: 700 13px var(--font-mono);
+  cursor: pointer;
+}
+.pclk-ampm button.is-active,
+.pclk-mins button.is-active {
+  background: var(--beam);
+  color: var(--ink);
+}
+.pclk-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.pclk-quick button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #30495d;
+  background: #0d1a26;
+  color: #d3e3ed;
+  font: 600 12px var(--font-ui);
+  cursor: pointer;
+}
+.pclk-quick button.is-active {
+  border-color: var(--beam);
+  color: var(--beam);
+  background: rgba(200, 255, 61, 0.1);
+}

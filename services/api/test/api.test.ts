@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Brief } from '@cleanair/contracts';
 import { guardRewrite, makeBrief } from '../src/brief';
-import { grounds, latestRecorded, snapshots, seriesFor } from '@cleanair/forecast';
+import { grounds, latestRecorded, nextDate, snapshots, seriesFor } from '@cleanair/forecast';
+import { fetchForecast } from '@cleanair/forecast/src/provider';
 import { buildBrief, defaultPlan, simulate } from '../src/engine';
 import { getSeries, getForecasts, cacheKey } from '../src/evidence-service';
 import { handler, type HttpEvent } from '../src/handler';
@@ -36,6 +37,7 @@ async function call(
   return { ...response, data: response.body ? JSON.parse(response.body) : null };
 }
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
 });
 
@@ -238,5 +240,92 @@ describe('brief', () => {
     expect(guardRewrite(original, JSON.stringify({ ...draft, headline: draft.headline + ' Safe.' }))).toBe(
       original,
     );
+  });
+
+  it('handles refresh live fetch, network failure, invalid upstream, timeout, preservation, and recovery', async () => {
+    const start = '2026-12-20';
+    const times: string[] = [];
+    let d = start;
+    for (let dayIdx = 0; dayIdx < 4; dayIdx++) {
+      for (let h = 0; h < 24; h++) {
+        times.push(d + 'T' + String(h).padStart(2, '0') + ':00');
+      }
+      d = nextDate(d);
+    }
+    const buildFetch = (pmValue: number) =>
+      vi.fn(async (url: string | URL | Request) => {
+        const isAir = String(url).includes('air-quality');
+        const body = grounds.map((g) => ({
+          latitude: g.lat,
+          longitude: g.lon,
+          utc_offset_seconds: 19800,
+          hourly_units: isAir
+            ? { pm2_5: 'µg/m³' }
+            : {
+                temperature_2m: '°C',
+                relative_humidity_2m: '%',
+                surface_pressure: 'hPa',
+                rain: 'mm',
+                wind_speed_10m: 'km/h',
+                wind_direction_10m: '°',
+                boundary_layer_height: 'm',
+              },
+          hourly: isAir
+            ? { time: times, pm2_5: times.map(() => pmValue) }
+            : {
+                time: times,
+                temperature_2m: times.map(() => 24),
+                relative_humidity_2m: times.map(() => 60),
+                surface_pressure: times.map(() => 1012),
+                rain: times.map(() => 0),
+                wind_speed_10m: times.map(() => 8),
+                wind_direction_10m: times.map(() => 90),
+                boundary_layer_height: times.map(() => 500),
+              },
+        }));
+        return new Response(JSON.stringify(body), { status: 200 });
+      }) as typeof fetch;
+
+    // 1. Successful refresh stores valid V1 forecast
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse('2026-12-20T01:00:00Z'));
+    expect(await refresh(() => fetchForecast(buildFetch(22), start))).toBe(true);
+    const v1 = await getForecasts();
+    expect(v1[0]!.sites[groundId]!.pm25[0]).toBe(22);
+
+    // 2. Network error preserves V1
+    expect(await refresh(() => fetchForecast(vi.fn().mockRejectedValue(new Error('ECONNREFUSED')) as typeof fetch, start))).toBe(false);
+    // 3. Timeout preserves V1
+    const timeoutErr = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    expect(await refresh(() => fetchForecast(vi.fn().mockRejectedValue(timeoutErr) as typeof fetch, start))).toBe(false);
+    // 4. Invalid upstream unit/grid response preserves V1
+    expect(await refresh(() => fetchForecast(vi.fn().mockResolvedValue(new Response('{"bad":true}', { status: 200 })) as typeof fetch, start))).toBe(false);
+    expect(await refresh(() => fetchForecast(vi.fn().mockResolvedValue(new Response(null, { status: 503 })) as typeof fetch, start))).toBe(false);
+    expect(await getForecasts()).toEqual(v1);
+
+    // 5. Subsequent recovery refresh updates cleanly to V2
+    vi.setSystemTime(Date.parse('2026-12-20T02:00:00Z'));
+    expect(await refresh(() => fetchForecast(buildFetch(35), start))).toBe(true);
+    const v2 = await getForecasts();
+    expect(v2[0]!.sites[groundId]!.pm25[0]).toBe(35);
+    vi.useRealTimers();
+  });
+
+  it('serves the pan-India city/UT list and validates /api/v1/india/forecasts requests', async () => {
+    const cities = await call('/india/cities');
+    expect(cities.statusCode).toBe(200);
+    const list = cities.data as { id: string; region: string }[];
+    expect(list.some((c) => c.id === 'new-delhi')).toBe(true);
+    expect(list.some((c) => c.id === 'leh')).toBe(true);
+
+    const blr = await call('/india/forecasts?city=bengaluru');
+    expect(blr.statusCode).toBe(200);
+    expect(blr.data.source).toBe('bengaluru-cache');
+
+    const missing = await call('/india/forecasts');
+    expect(missing.statusCode).toBe(400);
+
+    const unknown = await call('/india/forecasts?city=atlantis');
+    expect(unknown.statusCode).toBe(404);
   });
 });

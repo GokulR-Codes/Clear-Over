@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SimulationResult } from '@cleanair/contracts';
 import { formatMinutes, formatUg } from '../../lib/format';
 import './HowItsCalculated.css';
@@ -6,7 +7,7 @@ interface HowItsCalculatedProps {
   simulation: SimulationResult;
 }
 
-export function HowItsCalculated({ simulation }: HowItsCalculatedProps) {
+export const HowItsCalculated = memo(function HowItsCalculated({ simulation }: HowItsCalculatedProps) {
   return (
     <section className="co-panel" aria-labelledby="calc-heading" data-slot="how-its-calculated">
       <span className="co-eyebrow">The sums</span>
@@ -54,4 +55,4 @@ export function HowItsCalculated({ simulation }: HowItsCalculatedProps) {
       </p>
     </section>
   );
-}
+});

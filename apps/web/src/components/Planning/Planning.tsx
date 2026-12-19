@@ -1,93 +1,95 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ACTIVITIES, type ActivityId, type Brief, type SimulationResult } from '@cleanair/contracts';
-import { fires, grounds, istDate, istStamp, nextDate, rise, seriesFor, type Day } from '@cleanair/forecast';
-import { replay, replayDates } from '@cleanair/forecast/src/model';
-import { useAppStore } from '../../state/store';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { ACTIVITIES } from '@cleanair/contracts/constants';
+import type { ActivityId, Brief, Evidence, Ground, SimulationResult } from '@cleanair/contracts';
+import { fires, grounds, istDate, istStamp, seriesFor, type Day } from '@cleanair/forecast';
+import { formatUg, windDirectionLabel } from '../../lib/format';
 import { api } from '../../lib/api';
 import { buildBrief, formatClock, roundHalfUp, simulate } from '../../lib/engineAdapter';
-import { formatUg, windDirectionLabel } from '../../lib/format';
 import { moveItem } from '../../lib/reorder';
+import { GroundSelector } from '../GroundSelector/GroundSelector';
 import './Planning.css';
 
-export function DataPicker() {
-  const { state, dispatch } = useAppStore();
-  const { days, plan } = state;
-  const day = days[plan.date]!;
-  const recorded = day.kind === 'recorded';
-  const event = recorded && rise(day.sites[plan.groundId]!.pm25);
-  const today = istDate();
-  const forecasts = Object.values(days)
-    .filter((d) => d.kind === 'forecast')
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const change = (date: string) => dispatch({ type: 'APPLY_PLAN', plan: { ...plan, date } });
-  return (
-    <section className="co-panel caw-data" aria-label="Data selection">
-      <div>
-        <span className="co-eyebrow">Bengaluru · IST</span>
-        <h2>
-          {recorded ? 'Recorded PM2.5' : 'CAMS forecast'} · {day.date}
-        </h2>
-        <p>
-          {recorded
-            ? state.series.evidence.stationName +
-              ' · ' +
-              state.series.evidence.stationDistanceKm +
-              ' km from the ground'
-            : 'Regional model · nearby grounds can share the same forecast'}
-        </p>
-        <small>
-          Retrieved {istStamp(day.fetchedAt).slice(0, 16).replace('T', ' ')} IST
-          {!recorded &&
-            (day.date < today || Date.now() - Date.parse(day.fetchedAt) > 86400000) &&
-            ' · Archived forecast'}
-        </small>
-      </div>
-      <div className="caw-data-buttons">
-        <label>
-          Practice date and data source
-          <select value={day.date} onChange={(e) => change(e.target.value)}>
-            <optgroup label="CAMS forecasts">
-              {forecasts.map((d) => (
-                <option key={d.date} value={d.date}>
-                  {d.date} · Forecast
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Recorded monitor data">
-              {Object.values(days)
-                .filter((d) => d.kind === 'recorded')
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map((d) => (
-                  <option key={d.date} value={d.date}>
-                    {d.date} · Recorded{replayDates.includes(d.date) ? ' + model' : ''}
-                  </option>
-                ))}
-            </optgroup>
-          </select>
-        </label>
-        {days[nextDate(today)]?.kind === 'forecast' && (
-          <button className="co-btn-secondary" onClick={() => change(nextDate(today))}>
-            Tomorrow
-          </button>
-        )}
-      </div>
-      {event && (
-        <p className="caw-rise">
-          Monitor readings rose from {event.from} to {event.to} µg/m³ between {formatClock(event.start * 60)}{' '}
-          and {formatClock(event.end * 60)}. Cause unverified.{' '}
-          <button
-            className="co-btn-secondary"
-            onClick={() => dispatch({ type: 'SET_START', startMinute: event.start * 60 })}
-          >
-            Try {formatClock(event.start * 60)}
-          </button>
-        </p>
-      )}
-    </section>
-  );
+interface DataPickerProps {
+  groundsList: Ground[];
+  days: Record<string, Day>;
+  day: Day;
+  groundId: string;
+  date: string;
+  evidence: Evidence;
+  onSelectGround: (groundId: string) => void;
+  onSelectDate: (date: string) => void;
 }
 
-export function CaptainBrief({ simulation, offline }: { simulation: SimulationResult; offline: boolean }) {
+export const DataPicker = memo(function DataPicker({
+  groundsList,
+  days,
+  day,
+  groundId,
+  date,
+  evidence,
+  onSelectGround,
+  onSelectDate,
+}: DataPickerProps) {
+  const options = useMemo(
+    () => Object.values({ ...days, [day.date]: day }).sort((a, b) => b.date.localeCompare(a.date)),
+    [days, day],
+  );
+  const stale =
+    day.kind === 'forecast' && (day.date < istDate() || Date.now() - Date.parse(day.fetchedAt) > 86400000);
+  return (
+    <>
+      <div className="caw-data-buttons setup-fields">
+        <GroundSelector
+          grounds={groundsList}
+          selectedId={groundId}
+          onSelect={onSelectGround}
+        />
+        <label>
+          Practice date and data source
+          <select
+            value={date}
+            onChange={(e) => onSelectDate(e.target.value)}
+          >
+            {(['recorded', 'forecast'] as const).map((kind) => (
+              <optgroup key={kind} label={kind === 'recorded' ? 'Recorded monitor data' : 'CAMS forecasts'}>
+                {options
+                  .filter((d) => d.kind === kind)
+                  .map((d) => (
+                    <option key={d.date} value={d.date}>
+                      {d.date} · {kind === 'forecast' ? 'CAMS' : 'Recorded'}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <div className="data-credit">
+          <strong>
+            {day.kind === 'recorded'
+              ? evidence.stationName + ' · ' + evidence.stationDistanceKm + ' km'
+              : 'CAMS Global · regional grid'}
+          </strong>
+          <span>Retrieved {istStamp(day.fetchedAt).slice(0, 16).replace('T', ' ')} IST</span>
+        </div>
+      </div>
+      {stale && (
+        <p role="status" className="stale">
+          Archived forecast. Current conditions may have changed since this snapshot.
+        </p>
+      )}
+    </>
+  );
+});
+
+export const CaptainBrief = memo(function CaptainBrief({
+  simulation,
+  offline,
+  children,
+}: {
+  simulation: SimulationResult;
+  offline: boolean;
+  children?: React.ReactNode;
+}) {
   const local = useMemo(() => buildBrief(simulation), [simulation]);
   const [reply, setReply] = useState<{ source: Brief; brief: Brief }>();
   useEffect(() => {
@@ -98,6 +100,9 @@ export function CaptainBrief({ simulation, offline }: { simulation: SimulationRe
       if (
         !c.signal.aborted &&
         res.ok &&
+        res.data?.generatedBy !== 'template' &&
+        typeof res.data?.headline === 'string' &&
+        Array.isArray(res.data.bullets) &&
         res.data.headline.includes(simulation.totalUg.toFixed(1) + ' µg') &&
         res.data.caveat === local.caveat
       )
@@ -121,16 +126,26 @@ export function CaptainBrief({ simulation, offline }: { simulation: SimulationRe
         ))}
       </ul>
       <small>{brief.caveat}</small>
+      {children}
     </section>
   );
-}
+});
 
 type Props = { day: Day; simulation: SimulationResult };
 const label = (id: ActivityId) => ACTIVITIES.find((a) => a.id === id)!.label;
-export function Matchup({ day, simulation: a }: Props) {
+export const Matchup = memo(function Matchup({ day, simulation: a }: Props) {
   const [groundId, setGround] = useState(a.plan.groundId);
   const [start, setStart] = useState(360);
   const [order, setOrder] = useState([...a.plan.order]);
+  const startOptions = useMemo(
+    () =>
+      Array.from({ length: 1 + (1440 - a.totalMinutes) / 5 }, (_, i) => (
+        <option key={i} value={i * 5}>
+          {formatClock(i * 5)}
+        </option>
+      )),
+    [a.totalMinutes],
+  );
   const startMinute = Math.min(start, 1440 - a.totalMinutes);
   const b = simulate({ ...a.plan, order, startMinute, groundId }, seriesFor(groundId, day), 'hourly');
   const delta = roundHalfUp(Math.abs(b.totalUg - a.totalUg), 1);
@@ -177,11 +192,7 @@ export function Matchup({ day, simulation: a }: Props) {
         <label>
           Plan B start
           <select value={startMinute} onChange={(e) => setStart(+e.target.value)}>
-            {Array.from({ length: 1 + (1440 - a.totalMinutes) / 5 }, (_, i) => (
-              <option key={i} value={i * 5}>
-                {formatClock(i * 5)}
-              </option>
-            ))}
+            {startOptions}
           </select>
         </label>
       </div>
@@ -204,11 +215,29 @@ export function Matchup({ day, simulation: a }: Props) {
       </div>
     </section>
   );
-}
+});
 
-export function ModelCheck({ day, simulation }: Props) {
+type ReplayFn = typeof import('@cleanair/forecast/src/model').replay;
+let cachedReplay: ReplayFn | null = null;
+
+export const ModelCheck = memo(function ModelCheck({ day, simulation }: Props) {
   const { plan } = simulation;
-  const band = useMemo(() => replay(day, plan.groundId), [day, plan.groundId]);
+  const [replayFn, setReplayFn] = useState<ReplayFn | null>(() => cachedReplay);
+  useEffect(() => {
+    if (replayFn || day.kind !== 'recorded') return;
+    let cancelled = false;
+    void import('@cleanair/forecast/src/model').then((mod) => {
+      cachedReplay = mod.replay;
+      if (!cancelled) setReplayFn(() => mod.replay);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [day.kind, replayFn]);
+  const band = useMemo(
+    () => (replayFn ? replayFn(day, plan.groundId) : null),
+    [replayFn, day, plan.groundId],
+  );
   if (!band || !simulation.totalMinutes) return null;
   const series = seriesFor(plan.groundId, day);
   const totals = [band.p10, band.p50, band.p90].map((points) =>
@@ -235,15 +264,25 @@ export function ModelCheck({ day, simulation }: Props) {
       </small>
     </section>
   );
-}
+});
 
-export function Weather({ weather: w, hour }: { weather: number[]; hour: number }) {
-  const {
-    state: { plan },
-  } = useAppStore();
-  const events = fires.events
-    .filter((e) => e.id === plan.groundId)
-    .sort((a, b) => b.ist.localeCompare(a.ist));
+export const Weather = memo(function Weather({
+  groundId,
+  weather: w,
+  hour,
+}: {
+  groundId: string;
+  weather: number[];
+  hour: number;
+}) {
+  const events = useMemo(
+    () =>
+      fires.events
+        .filter((e) => e.id === groundId)
+        .sort((a, b) => b.ist.localeCompare(a.ist)),
+    [groundId],
+  );
+  const groundName = useMemo(() => grounds.find((g) => g.id === groundId)!.name, [groundId]);
   return (
     <section className="co-panel caw-brief">
       <span className="co-eyebrow">Open-Meteo · modelled weather</span>
@@ -259,7 +298,7 @@ export function Weather({ weather: w, hour }: { weather: number[]; hour: number 
           Regional heat detections · {fires.from} to {fires.to}
         </summary>
         <p>
-          NASA FIRMS · NOAA-20 VIIRS within 25 km of {grounds.find((g) => g.id === plan.groundId)!.name}.
+          NASA FIRMS · NOAA-20 VIIRS within 25 km of {groundName}.
           These satellite detections cannot identify the cause of a PM2.5 rise.
         </p>
         {events.map((e, i) => (
@@ -271,4 +310,4 @@ export function Weather({ weather: w, hour }: { weather: number[]; hour: number 
       </details>
     </section>
   );
-}
+});

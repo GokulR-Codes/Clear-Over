@@ -1,163 +1,220 @@
-import { useState } from 'react';
-import type { CompareResult, EstimationMode, Ground, Plan, SimulationResult } from '@cleanair/contracts';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import type { EstimationMode, Ground, Plan, SimulationResult } from '@cleanair/contracts';
 import { api } from '../../lib/api';
-import { formatClock } from '../../lib/engineAdapter';
-import { formatUg } from '../../lib/format';
-import { renderShareCard } from '../../lib/shareCard';
+import { drawTicket, renderShareCard, ticketFonts, ticketText } from '../../lib/shareCard';
+import { finePointer } from '../../lib/motion';
 import './SaveShare.css';
 
-interface SaveShareProps {
+interface Props {
   fetchedAt: string;
   ground: Ground;
   plan: Plan;
   mode: EstimationMode;
   simulation: SimulationResult;
-  compare: CompareResult;
   offline: boolean;
   onOffline: () => void;
 }
-
-export function SaveShare({
+export const tilt = (speed: number) => Math.max(-4, Math.min(4, speed * 3));
+export const SaveShare = memo(function SaveShare({
   fetchedAt,
   ground,
   plan,
   mode,
   simulation,
-  compare,
   offline,
   onOffline,
-}: SaveShareProps) {
+}: Props) {
   const [saving, setSaving] = useState(false);
-  const [savedUrl, setSavedUrl] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [tilt, setTilt] = useState('');
-
-  const worst = compare.windows.reduce((max, w) => (w.totalUg > max ? w.totalUg : max), simulation.totalUg);
-  const savedVsWorst = Math.max(0, Math.round((worst - simulation.totalUg) * 10 + 1e-9) / 10);
-
-  const handleSave = async () => {
-    setSaving(true);
-    setStatusMessage(null);
-    const res = await api.savePlan({ plan, mode }, fetchedAt);
+  const [url, setUrl] = useState('');
+  const [message, setMessage] = useState('');
+  const [fallback, setFallback] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const pending = useRef<AbortController>();
+  const isVisible = useRef(false);
+  const last = useRef<{ x: number; y: number; time: number }>();
+  const timer = useRef<number>();
+  const paintTimer = useRef<number>();
+  const text = useMemo(() => ticketText(ground, simulation), [ground, simulation]);
+  function reset() {
+    clearTimeout(timer.current);
+    last.current = undefined;
+    if (canvas.current) canvas.current.style.transform = '';
+  }
+  function paint() {
+    return ticketFonts().then((loaded) => {
+      if (!canvas.current) return;
+      setFallback(!loaded);
+      drawTicket(canvas.current, text, loaded);
+    });
+  }
+  useEffect(() => {
+    pending.current?.abort();
     setSaving(false);
-    if (res.ok) {
-      const url = `${window.location.origin}/p/${res.data.id}`;
-      setSavedUrl(url);
-      setStatusMessage('Link ready.');
-    } else {
-      if (res.error.status === 400) {
-        setStatusMessage(res.error.message);
-        return;
+    setUrl('');
+    setMessage('');
+  }, [text]);
+  useEffect(() => {
+    const schedulePaint = () => {
+      clearTimeout(paintTimer.current);
+      paintTimer.current = window.setTimeout(() => {
+        void paint().catch(() => {
+          setMessage('Ticket preview unavailable. Try Download PNG.');
+        });
+      }, 160);
+    };
+    if (isVisible.current) {
+      schedulePaint();
+    }
+    const observer = window.IntersectionObserver
+      ? new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              isVisible.current = true;
+              observer?.disconnect();
+              schedulePaint();
+            }
+          },
+          { rootMargin: '350px' },
+        )
+      : null;
+    if (!isVisible.current) {
+      if (observer) observer.observe(canvas.current!);
+      else if (window.CanvasRenderingContext2D) {
+        isVisible.current = true;
+        schedulePaint();
       }
+    }
+    window.addEventListener('blur', reset);
+    document.addEventListener('visibilitychange', reset);
+    return () => {
+      observer?.disconnect();
+      clearTimeout(paintTimer.current);
+      clearTimeout(timer.current);
+      window.removeEventListener('blur', reset);
+      document.removeEventListener('visibilitychange', reset);
+    };
+  }, [text]);
+  useEffect(() => () => pending.current?.abort(), []);
+  async function save() {
+    const controller = (pending.current = new AbortController());
+    setSaving(true);
+    setMessage('');
+    const res = await api.savePlan({ plan, mode }, fetchedAt, controller.signal);
+    if (controller.signal.aborted) return;
+    setSaving(false);
+    if (res.ok && res.data?.id) {
+      setUrl(location.origin + '/p/' + encodeURIComponent(res.data.id));
+      setMessage('Link ready. Anyone with this link can read the plan for 90 days.');
+    } else if (!res.ok && !res.error.status) {
       onOffline();
-      setStatusMessage('Offline — saving a link needs the server connection.');
-    }
-  };
-
-  const handleCopy = async () => {
-    if (!savedUrl) return;
+      setMessage(
+        res.error.code === 'TIMEOUT'
+          ? 'Save timed out. Retry when connected.'
+          : 'Cannot reach the API. Reconnect and retry.',
+      );
+    } else if (!res.ok && [400, 409, 422].includes(res.error.status)) {
+      setMessage(res.error.message + ' Check the date and refresh the readings before retrying.');
+    } else setMessage('The server could not save this plan. Try again or download the PNG.');
+  }
+  async function download() {
     try {
-      await navigator.clipboard.writeText(savedUrl);
-      setStatusMessage('Link copied.');
+      await paint();
+      if (!canvas.current) return;
+      const blob = await renderShareCard(canvas.current);
+      if (!blob) throw Error();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'clear-over-' + plan.groundId + '-' + plan.date + '.png';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+      setMessage('Ticket downloaded.');
     } catch {
-      setStatusMessage('Copy the link from the box below.');
+      setMessage('PNG unavailable. Retry with canvas downloads enabled.');
     }
-  };
-
-  const handleShareCard = async () => {
-    const blob = await renderShareCard(ground, plan, simulation, compare);
-    if (!blob) {
-      setStatusMessage('Could not create share card in this browser.');
-      return;
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `clear-over-${plan.groundId}.png`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatusMessage('Share card downloaded.');
-  };
-
+  }
   return (
-    <section className="co-panel" aria-labelledby="save-share-heading" data-slot="save-share">
-      <span className="co-eyebrow">Scorecard</span>
-      <h2 id="save-share-heading">Save and share your plan</h2>
-
+    <section id="ticket" className="co-panel ticket" aria-label="Save and share">
       <div
-        className="caw-ticket-preview"
-        style={{ transform: tilt || undefined }}
+        className="ticket-art"
+        onPointerLeave={reset}
         onPointerMove={(e) => {
-          if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-          const r = e.currentTarget.getBoundingClientRect();
-          const rx = ((e.clientY - r.top) / r.height - 0.5) * -8;
-          const ry = ((e.clientX - r.left) / r.width - 0.5) * 8;
-          setTilt(`perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`);
+          if (!canvas.current || e.pointerType !== 'mouse' || !finePointer()) return;
+          const p = last.current;
+          if (p) {
+            const dt = Math.max(8, e.timeStamp - p.time);
+            canvas.current.style.transform =
+              'perspective(950px) rotateX(' +
+              tilt((p.y - e.clientY) / dt) +
+              'deg) rotateY(' +
+              tilt((e.clientX - p.x) / dt) +
+              'deg)';
+          }
+          last.current = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+          clearTimeout(timer.current);
+          timer.current = window.setTimeout(reset, 150);
         }}
-        onPointerLeave={() => setTilt('')}
       >
-        <div className="caw-ticket-top">
-          <span className="caw-ticket-brand">
-            CLEAR <span>OVER</span>
-          </span>
-          <span className="co-demo-tape">
-            {simulation.evidence.sourceKind === 'cams' ? 'CAMS forecast' : 'Recorded'}
-          </span>
-        </div>
-        <p className="caw-ticket-meta">
-          {plan.date} IST · {ground.name} · {formatClock(plan.startMinute)} · {simulation.totalMinutes} min
-        </p>
-        <p className="caw-ticket-hero co-mono">
-          {savedVsWorst > 0 ? (
-            <>
-              {formatUg(savedVsWorst)} µg <span>less than the worst window</span>
-            </>
-          ) : (
-            <>
-              {formatUg(simulation.totalUg)} µg <span>estimated inhaled mass</span>
-            </>
-          )}
-        </p>
-        <p className="caw-ticket-tag">Same training. Cleaner hour.</p>
+        <canvas
+          width={1200}
+          height={630}
+          ref={canvas}
+          role="img"
+          aria-label={Object.values(text).join('. ')}
+        />
+        {url && <b aria-hidden="true">Saved</b>}
       </div>
-
-      <div className="caw-share-actions">
-        <button
-          type="button"
-          className="co-btn-primary"
-          onClick={handleSave}
-          disabled={saving || offline}
-          data-slot="save-plan-button"
-        >
-          {saving ? 'Saving…' : 'Save plan'}
-        </button>
-        <button
-          type="button"
-          className="co-btn-secondary"
-          onClick={handleShareCard}
-          data-slot="share-card-button"
-        >
-          Download share card
-        </button>
-      </div>
-      {offline && (
-        <p className="caw-share-offline" data-slot="save-offline-note">
-          Offline — share link saving requires the API server. You can still download the share card.
+      <div>
+        <span className="co-eyebrow">Practice ticket</span>
+        <h2>Save and share</h2>
+        <p>
+          {text.session} · {text.number}
         </p>
-      )}
-      {savedUrl && (
-        <div className="caw-saved-link-row">
-          <input type="text" readOnly value={savedUrl} aria-label="Saved plan link" />
-          <button type="button" className="co-btn-secondary" onClick={handleCopy}>
-            Copy link
+        <p>
+          {text.source}. {text.caveat}
+        </p>
+        <div className="ticket-actions">
+          <button
+            className="co-btn-primary"
+            data-slot="save-plan-button"
+            aria-busy={saving}
+            disabled={saving || !!url}
+            onClick={save}
+          >
+            {saving ? 'Saving…' : url ? 'Link ready' : 'Save plan'}
+          </button>
+          <button className="co-btn-secondary magnetic" onClick={download}>
+            <span>Download PNG</span>
           </button>
         </div>
-      )}
-      {statusMessage && (
-        <p className="caw-share-status" role="status" data-slot="share-status">
-          {statusMessage}
+        {offline && <p>Link saving needs the API. Retry after reconnecting. PNG works offline.</p>}
+        {url && (
+          <div className="ticket-actions">
+            <input
+              type="text"
+              readOnly
+              value={url}
+              aria-label="Saved plan link"
+              onFocus={(e) => e.target.select()}
+            />
+            <button
+              className="co-btn-secondary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(url);
+                  setMessage('Link copied.');
+                } catch {
+                  setMessage('Clipboard blocked. Select the link and copy it manually.');
+                }
+              }}
+            >
+              Copy link
+            </button>
+          </div>
+        )}
+        <p role="status">
+          {message} {fallback && 'Using system fonts for this ticket.'}
         </p>
-      )}
+      </div>
     </section>
   );
-}
+});

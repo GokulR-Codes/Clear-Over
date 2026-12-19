@@ -1,4 +1,4 @@
-import { DAY_END_MINUTE, START_PRESETS, STEP_MIN, type CompareResult, type ConcentrationSeries, type EstimationMode, type Plan, type WindowResult } from '@cleanair/contracts';
+import { DAY_END_MINUTE, START_PRESETS, STEP_MIN, type CompareResult, type ConcentrationSeries, type EstimationMode, type Plan, type WindowResult } from '@cleanair/contracts/constants';
 import { EngineError } from './errors';
 import { roundHalfUp } from './round';
 import { interpolate, seriesValues, validateSeries } from './series';

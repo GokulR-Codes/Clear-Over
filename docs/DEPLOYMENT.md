@@ -28,7 +28,9 @@ The script checks identity, builds, bootstraps the target if needed, deploys Cle
 - Private S3 uses origin access control. Hashed assets are immutable. The entry page is revalidated. The static origin alone rewrites extensionless routes for direct shared links.
 - API responses are uncached. API Gateway throttles requests. ARM64 Node.js 24 Lambdas use seven-day log retention.
 - EventBridge refreshes every 30 minutes. Only the last successful revision is replaced. Cached forecasts and alerts expire after seven days. Plans expire after 90 days.
-- Add `-c alertEmail=YOUR_ADDRESS` after `npm run deploy --` to configure a monthly USD 20 budget with notification at 80%. A notification is not a spending limit. Bedrock stays disabled unless a compatible regional model ID is supplied as `-c bedrockModelId=MODEL_ID`.
-- The API is public if deployed. Keep labels non-sensitive. Review abuse controls, backup policy and data retention for a production launch. The current stack deletes the table and site on destruction.
+- CloudFront applies an enforcing `Content-Security-Policy` response header (`default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; media-src 'self'; object-src 'none'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'`).
+- Add `-c alertEmail=YOUR_ADDRESS` after `npm run deploy --` to configure a monthly USD 20 budget with notification at 80% (validated email format at CDK synthesis time). A notification is not a spending limit. Bedrock stays disabled unless a compatible regional model ID is supplied as `-c bedrockModelId=MODEL_ID`.
+- Pass `-c protectData=true` for production deployments to enable DynamoDB point-in-time recovery (`PointInTimeRecoveryEnabled: true`) and switch the DynamoDB table and S3 site bucket from the default sandbox `RemovalPolicy.DESTROY` to `RemovalPolicy.RETAIN` (`autoDeleteObjects: false`).
+- The API is public if deployed. Keep labels non-sensitive. Review abuse controls, WAF/rate-limit rules, backup retention, and data licensing before making any deployment public.
 
-To remove the stack after backing up any needed records, run `npx cdk destroy CleanAirStack` from `infra` and review its confirmation.
+To remove a sandbox stack after backing up any needed records, run `npx cdk destroy CleanAirStack` from `infra` and review its confirmation. Stacks deployed with `-c protectData=true` retain their DynamoDB table and S3 bucket on stack deletion.

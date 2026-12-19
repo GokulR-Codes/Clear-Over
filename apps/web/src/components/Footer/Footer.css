@@ -28,4 +28,13 @@
   letter-spacing: 0.05em;
 }
 
-.caw-footer a { color: var(--clear); }
+.caw-footer a {
+  color: var(--clear);
+}
+
+.caw-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}

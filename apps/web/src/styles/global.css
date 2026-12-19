@@ -11,12 +11,16 @@ html {
   line-height: 1.45;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion='enabled']) {
     scroll-behavior: auto;
   }
+}
+html[data-motion='reduced'] {
+  scroll-behavior: auto;
 }
 
 body {
@@ -26,7 +30,6 @@ body {
     radial-gradient(ellipse 65% 45% at 15% -5%, rgba(200, 255, 61, 0.08), transparent 65%),
     radial-gradient(ellipse 65% 45% at 85% -5%, rgba(57, 245, 181, 0.07), transparent 65%),
     linear-gradient(180deg, #070d13 0%, var(--ink) 55%, #04070a 100%);
-  overflow-x: hidden;
 }
 
 /* Subtle 3.5% CSS-only film grain overlay */
@@ -41,7 +44,9 @@ body::after {
     radial-gradient(rgba(255, 255, 255, 0.8) 0.5px, transparent 0.5px),
     radial-gradient(rgba(255, 255, 255, 0.5) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
-  background-position: 0 0, 2px 2px;
+  background-position:
+    0 0,
+    2px 2px;
 }
 
 h1,
@@ -121,13 +126,7 @@ input:focus-visible,
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--demo),
-    var(--demo) 6px,
-    #9cb4ff 6px,
-    #9cb4ff 12px
-  );
+  background: repeating-linear-gradient(-45deg, var(--demo), var(--demo) 6px, #9cb4ff 6px, #9cb4ff 12px);
   border-radius: 3px;
 }
 
@@ -148,7 +147,9 @@ input:focus-visible,
   text-transform: uppercase;
   letter-spacing: 0.05em;
   clip-path: var(--clip-btn);
-  transition: transform var(--dur-fast) var(--ease-spring), filter var(--dur-fast) var(--ease-out);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    filter var(--dur-fast) var(--ease-out);
 }
 
 .co-btn-primary:hover:not(:disabled) {
@@ -173,7 +174,9 @@ input:focus-visible,
   color: var(--text);
   font-size: 0.9rem;
   font-weight: 600;
-  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
 }
 
 .co-btn-secondary:hover:not(:disabled) {
@@ -238,20 +241,85 @@ input[type='range'].co-range::-moz-range-thumb {
 }
 
 /* Exposure helper states */
-.co-exp-clear { color: var(--clear); }
-.co-exp-beam { color: var(--beam); }
-.co-exp-haze { color: var(--haze); }
-.co-exp-smog { color: var(--smog); }
+.co-exp-clear {
+  color: var(--clear);
+}
+.co-exp-beam {
+  color: var(--beam);
+}
+.co-exp-haze {
+  color: var(--haze);
+}
+.co-exp-smog {
+  color: var(--smog);
+}
 
 /* Scroll reveal */
 .co-reveal {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  transition:
+    opacity 420ms var(--ease-out),
+    transform 420ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .co-reveal {
+  :root:not([data-motion='enabled']) .co-reveal {
     transition: none;
   }
+}
+:root[data-motion='reduced'] .co-reveal {
+  transition: none;
+}
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--beam);
+  scroll-padding-top: 100px;
+}
+button,
+select,
+summary,
+input[type='range'] {
+  min-height: 44px;
+}
+button {
+  min-width: 44px;
+}
+summary {
+  cursor: pointer;
+  padding-block: 11px;
+}
+:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--beam);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ink);
+  clip-path: none;
+}
+.co-btn-primary {
+  clip-path: none;
+  border-radius: 7px;
+}
+[role='alert'] {
+  color: #ffce85;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='enabled']) *,
+  :root:not([data-motion='enabled']) *:before,
+  :root:not([data-motion='enabled']) *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *:before,
+:root[data-motion='reduced'] *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }

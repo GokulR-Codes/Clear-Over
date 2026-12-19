@@ -26,11 +26,14 @@ export class CleanAirStack extends Stack {
     super(scope, id, props);
     Tags.of(this).add('project', 'cleanair');
 
+    const protectCtx = this.node.tryGetContext('protectData');
+    const protectData = protectCtx === true || protectCtx === 'true';
+    const dataPolicy = protectData ? RemovalPolicy.RETAIN : destroy;
     const table = new dynamo.Table(this, 'Data', {
       partitionKey: { name: 'PK', type: dynamo.AttributeType.STRING },
       sortKey: { name: 'SK', type: dynamo.AttributeType.STRING },
       timeToLiveAttribute: 'ttl', billingMode: dynamo.BillingMode.PAY_PER_REQUEST,
-      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: false }, removalPolicy: destroy,
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: protectData }, removalPolicy: dataPolicy,
     });
     const makeFunction = (name: string, entry: string) => {
       const fn = new nodejs.NodejsFunction(this, name, {
@@ -53,7 +56,11 @@ export class CleanAirStack extends Stack {
       schedule: events.Schedule.rate(Duration.minutes(30)), targets: [new targets.LambdaFunction(refreshFn)],
     });
 
-    const model = this.node.tryGetContext('bedrockModelId') as string | undefined;
+    const rawModel = this.node.tryGetContext('bedrockModelId') as string | undefined;
+    const model = typeof rawModel === 'string' && rawModel.trim() ? rawModel.trim() : undefined;
+    if (model && !/^[A-Za-z0-9._:/-]+$/.test(model)) {
+      throw new Error('Invalid bedrockModelId context parameter.');
+    }
     if (model) {
       if (!/^[a-zA-Z0-9._:-]+$/.test(model)) throw new Error('Use a regional Bedrock foundation model ID.');
       apiFn.addEnvironment('BEDROCK_MODEL_ID', model);
@@ -79,7 +86,7 @@ export class CleanAirStack extends Stack {
 
     const bucket = new s3.Bucket(this, 'Site', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL, enforceSSL: true,
-      autoDeleteObjects: true, removalPolicy: destroy,
+      autoDeleteObjects: !protectData, removalPolicy: dataPolicy,
     });
     const rewrite = new cf.Function(this, 'SpaRewrite', {
       runtime: cf.FunctionRuntime.JS_2_0, code: cf.FunctionCode.fromInline(spaCode),
@@ -92,9 +99,10 @@ export class CleanAirStack extends Stack {
         referrerPolicy: { referrerPolicy: cf.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN, override: true },
       },
       customHeadersBehavior: { customHeaders: [{
-        header: 'Content-Security-Policy-Report-Only', override: true,
+        header: 'Content-Security-Policy', override: true,
         value: "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; " +
-          "script-src 'self'; connect-src 'self'; font-src 'self' data:; base-uri 'self'; frame-ancestors 'none'",
+          "script-src 'self'; connect-src 'self'; font-src 'self' data:; media-src 'self'; " +
+          "object-src 'none'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
       }] },
     });
     const distribution = new cf.Distribution(this, 'Distribution', {
@@ -137,7 +145,11 @@ export class CleanAirStack extends Stack {
     });
     if (assets) pages.node.addDependency(assets);
 
-    const email = this.node.tryGetContext('alertEmail') as string | undefined;
+    const rawEmail = this.node.tryGetContext('alertEmail') as string | undefined;
+    const email = typeof rawEmail === 'string' && rawEmail.trim() ? rawEmail.trim() : undefined;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error('Invalid alertEmail context parameter; expected a valid email address.');
+    }
     if (email) new budgets.CfnBudget(this, 'MonthlyCost', {
       budget: { budgetType: 'COST', timeUnit: 'MONTHLY', budgetLimit: { amount: 20, unit: 'USD' } },
       notificationsWithSubscribers: [{

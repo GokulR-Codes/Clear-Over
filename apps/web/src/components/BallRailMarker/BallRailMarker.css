@@ -1,0 +1,15 @@
+.rail-ball {
+  position: absolute;
+  display: block;
+  width: 36px;
+  height: 36px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px #03080cc4);
+}
+.rail-ball canvas {
+  display: block;
+  width: 36px;
+  height: 36px;
+}

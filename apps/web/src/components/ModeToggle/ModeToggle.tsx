@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import type { EstimationMode } from '@cleanair/contracts';
+import { reducedMotion } from '../../lib/motion';
 import { CheckIcon } from '../Icons/Icons';
 import './ModeToggle.css';
 
@@ -7,13 +9,13 @@ interface ModeToggleProps {
   onChange: (mode: EstimationMode) => void;
 }
 
-export function ModeToggle({ mode, onChange }: ModeToggleProps) {
+export const ModeToggle = memo(function ModeToggle({ mode, onChange }: ModeToggleProps) {
   const isHourly = mode === 'hourly';
 
   return (
     <section className="caw-mode-wrap" aria-labelledby="mode-toggle-heading" data-slot="mode-toggle">
       <div className="caw-mode-head">
-        <h3 id="mode-toggle-heading">Estimation mode</h3>
+        <h2 id="mode-toggle-heading">Estimation mode</h2>
         <button
           type="button"
           role="switch"
@@ -22,7 +24,13 @@ export function ModeToggle({ mode, onChange }: ModeToggleProps) {
           data-testid="mode-switch"
           data-state={isHourly ? 'hourly' : 'quick'}
           className="caw-squash-switch"
-          onClick={() => onChange(isHourly ? 'quick' : 'hourly')}
+          onClick={(e) => {
+            if (!reducedMotion())
+              e.currentTarget
+                .querySelector('.caw-switch-thumb')
+                ?.animate?.([{ scale: '1 1' }, { scale: '.9 1' }, { scale: '1 1' }], 140);
+            onChange(isHourly ? 'quick' : 'hourly');
+          }}
         >
           <span className={`caw-switch-label ${!isHourly ? 'is-active' : ''}`}>
             {!isHourly && <CheckIcon size={12} />} Quick
@@ -35,9 +43,9 @@ export function ModeToggle({ mode, onChange }: ModeToggleProps) {
       </div>
       <p className="caw-mode-desc" aria-live="polite">
         {isHourly
-          ? 'Hour-by-hour (more precise): integrates minute by minute, catching mid-practice spikes.'
-          : 'Quick estimate: applies one PM2.5 reading from session start to the whole session.'}
+          ? 'Uses the hourly curve through the session.'
+          : 'Uses the starting PM2.5 level for the whole session.'}
       </p>
     </section>
   );
-}
+});

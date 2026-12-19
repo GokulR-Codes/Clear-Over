@@ -9,6 +9,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Heavy 3D dependencies
+          if (id.includes('node_modules/three')) return 'three';
+
+          // Existing data split points
           if (id.endsWith('/data/model.json')) return 'model';
           if (id.includes('/packages/forecast/data/')) return 'snapshots';
         },

@@ -13,3 +13,20 @@
   min-height: 44px;
   min-width: 88px;
 }
+
+.caw-guide {
+  background: #101e29;
+  color: #f4f7f2;
+  border: 1px solid #627b89;
+  border-radius: 14px;
+  padding: 22px;
+}
+.caw-guide::backdrop {
+  background: #06111dca;
+}
+.caw-guide li {
+  margin-bottom: 9px;
+}
+.caw-guide button {
+  margin: 6px;
+}

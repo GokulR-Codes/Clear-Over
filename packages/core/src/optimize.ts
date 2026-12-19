@@ -1,4 +1,5 @@
-import { ACTIVITIES, ACTIVITY_IDS, DAY_END_MINUTE, MEANINGFUL_SAVING_PCT, type ActivityId, type ConcentrationSeries, type OptimizeRequest, type OptimizeResult, type Plan } from '@cleanair/contracts';
+import { ACTIVITIES, ACTIVITY_IDS, DAY_END_MINUTE, MEANINGFUL_SAVING_PCT, type ActivityId, type ConcentrationSeries, type OptimizeResult, type Plan } from '@cleanair/contracts/constants';
+import type { OptimizeRequest } from '@cleanair/contracts';
 import { EngineError } from './errors';
 import { roundHalfUp } from './round';
 import { seriesValues, validateSeries } from './series';

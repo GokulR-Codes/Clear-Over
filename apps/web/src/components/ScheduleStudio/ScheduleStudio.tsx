@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   DndContext,
   KeyboardSensor,
@@ -6,307 +6,317 @@ import {
   closestCenter,
   useSensor,
   useSensors,
-  type DragEndEvent,
 } from '@dnd-kit/core';
 import {
   SortableContext,
-  horizontalListSortingStrategy,
+  verticalListSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
   ACTIVITIES,
-  DEFAULT_ORDER,
+  MAX_ACTIVITY_MIN,
+  STEP_MIN,
   type ActivityId,
   type ConcentrationSeries,
   type Plan,
-} from '@cleanair/contracts';
-import { formatClock, optimize, roundHalfUp, simulate } from '../../lib/engineAdapter';
-import { formatMinutes, formatPct, formatUg } from '../../lib/format';
-import { moveEarlier, moveItem, moveLater } from '../../lib/reorder';
-import { ActivityIcon, PinIcon } from '../Icons/Icons';
+  type SimulationResult,
+} from '@cleanair/contracts/constants';
+import { optimize } from '../../lib/engineAdapter';
+import { formatUg, istClock } from '../../lib/format';
+import { moveItem } from '../../lib/reorder';
+import { useReducedMotion } from '../../lib/motion';
+import { ActivityIcon } from '../Icons/Icons';
+import { HoldButton } from '../HoldButton/HoldButton';
 import './ScheduleStudio.css';
 
-const LABEL_BY_ID = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a.label])) as Record<ActivityId, string>;
-
-interface SortableChipProps {
-  id: ActivityId;
-  minutes: number;
-  index: number;
-  totalCount: number;
-  keepWarmupFirst: boolean;
-  onMoveEarlier: () => void;
-  onMoveLater: () => void;
+const label = (id: ActivityId) => ACTIVITIES.find((a) => a.id === id)!.label;
+interface Props {
+  plan: Plan;
+  series: ConcentrationSeries;
+  simulation: SimulationResult;
+  alreadyDefault: boolean;
+  limitMessage: string | null;
+  onReset: () => void;
+  onMinutes: (id: ActivityId, minutes: number) => void;
+  onChangeOrder: (order: ActivityId[]) => void;
+  onApplyPlan: (plan: Plan) => void;
 }
-
-function SortableChip({
+function Drill({
   id,
-  minutes,
+  simulation,
   index,
-  totalCount,
-  keepWarmupFirst,
-  onMoveEarlier,
-  onMoveLater,
-}: SortableChipProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
-  const style = {
-    transform: CSS.Transform.toString(transform),
+  lock,
+  move,
+  onMinutes,
+}: {
+  id: ActivityId;
+  simulation: SimulationResult;
+  index: number;
+  lock: boolean;
+  move: (from: number, to: number) => void;
+  onMinutes: Props['onMinutes'];
+}) {
+  const fixed = lock && id === 'warmup',
+    reduced = useReducedMotion();
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
     transition,
-  };
-
+    isDragging,
+    isOver,
+  } = useSortable({
+    id,
+    disabled: fixed,
+    transition: reduced ? null : { duration: 200, easing: 'ease-out' },
+  });
+  const minutes = simulation.plan.minutes[id],
+    name = label(id);
+  const mass = simulation.activities.find((a) => a.id === id)?.inhaledUg ?? 0;
+  const share = simulation.totalUg ? Math.round((100 * mass) / simulation.totalUg) : 0;
   return (
     <div
       ref={setNodeRef}
-      style={style}
-      className="caw-schedule-chip"
-      data-slot="schedule-chip"
-      data-state={isDragging ? 'dragging' : 'default'}
-      data-testid={`schedule-chip-${id}`}
+      className="drill"
+      data-testid={'schedule-chip-' + id}
+      data-dragging={isDragging}
+      data-over={isOver && !fixed}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
     >
-      <div className="caw-chip-top">
-        <span className="caw-chip-rank co-mono">{index + 1}</span>
+      <span className="rank">{index + 1}</span>
+      <button
+        className="drag"
+        disabled={fixed}
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-label={'Drag to reorder ' + name}
+        title="Drag or use Alt and an arrow key"
+        onKeyDown={(e) => {
+          if (e.altKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+            e.preventDefault();
+            move(index, index + (e.key === 'ArrowUp' ? -1 : 1));
+          } else listeners?.onKeyDown?.(e);
+        }}
+      >
+        {fixed ? 'Pin' : '⠿'}
+      </button>
+      <strong>
+        <ActivityIcon id={id} size={21} /> {name}
+      </strong>
+      <span className="drill-mass">
+        {formatUg(mass)} µg <small>{share}%</small>
+      </span>
+      <div className="steps">
         <button
-          type="button"
-          className="caw-drag-handle"
-          aria-label={`Drag to reorder ${LABEL_BY_ID[id]}`}
-          {...attributes}
-          {...listeners}
+          aria-label={'Decrease ' + name + ' minutes'}
+          disabled={!minutes}
+          onClick={() => onMinutes(id, minutes - STEP_MIN)}
         >
-          <ActivityIcon id={id} size={15} />
-          <span>{LABEL_BY_ID[id]}</span>
-          {keepWarmupFirst && id === 'warmup' && <PinIcon size={12} />}
+          −
+        </button>
+        <span>{minutes} min</span>
+        <button
+          aria-label={'Increase ' + name + ' minutes'}
+          disabled={minutes >= MAX_ACTIVITY_MIN}
+          onClick={() => onMinutes(id, minutes + STEP_MIN)}
+        >
+          +
         </button>
       </div>
-      <div className="caw-chip-bottom">
-        <span className="co-mono caw-chip-min">{formatMinutes(minutes)}</span>
-        <div className="caw-chip-controls">
-          <button
-            type="button"
-            aria-label={`Move ${LABEL_BY_ID[id]} earlier`}
-            data-testid={`move-earlier-${id}`}
-            disabled={index === 0}
-            onClick={onMoveEarlier}
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            aria-label={`Move ${LABEL_BY_ID[id]} later`}
-            data-testid={`move-later-${id}`}
-            disabled={index === totalCount - 1}
-            onClick={onMoveLater}
-          >
-            →
-          </button>
-        </div>
+      <div className="moves">
+        <button
+          aria-label={'Move ' + name + ' earlier'}
+          data-testid={'move-earlier-' + id}
+          disabled={index <= (lock ? 1 : 0)}
+          onClick={() => move(index, index - 1)}
+        >
+          ↑ Earlier
+        </button>
+        <button
+          aria-label={'Move ' + name + ' later'}
+          data-testid={'move-later-' + id}
+          disabled={fixed || index === 3}
+          onClick={() => move(index, index + 1)}
+        >
+          ↓ Later
+        </button>
       </div>
     </div>
   );
 }
 
-interface ScheduleStudioProps {
-  plan: Plan;
-  series: ConcentrationSeries;
-  onChangeOrder: (order: ActivityId[]) => void;
-  onApplyPlan: (plan: Plan) => void;
-}
-
-export function ScheduleStudio({ plan, series, onChangeOrder, onApplyPlan }: ScheduleStudioProps) {
-  const [showRecommendation, setShowRecommendation] = useState(false);
+export const ScheduleStudio = memo(function ScheduleStudio({
+  plan,
+  series,
+  simulation,
+  alreadyDefault,
+  limitMessage,
+  onReset,
+  onMinutes,
+  onChangeOrder,
+  onApplyPlan,
+}: Props) {
+  const [lock, setLock] = useState(false);
+  const [searchTime, setSearchTime] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [undo, setUndo] = useState<{ before: Plan; after: Plan } | null>(null);
-  const [keepWarmupFirst, setKeepWarmupFirst] = useState(true);
-
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-
-  const totalMinutes = plan.minutes.warmup + plan.minutes.batting + plan.minutes.fielding + plan.minutes.running;
-
-  const conventionalSim = useMemo(
-    () => simulate({ ...plan, order: [...DEFAULT_ORDER] }, series, 'hourly'),
-    [plan, series],
+  const result = useMemo(
+    () =>
+      preview && simulation.totalMinutes
+        ? optimize(
+            { plan, objective: searchTime ? 'order-and-start' : 'order', keepWarmupFirst: lock },
+            series,
+          )
+        : null,
+    [preview, simulation.totalMinutes, plan, searchTime, lock, series],
   );
-  const currentSim = useMemo(() => simulate(plan, series, 'hourly'), [plan, series]);
-  // Use the same search range and step as the engine's evidence alerts.
-  const optResult = useMemo(
-    () => showRecommendation && totalMinutes > 0
-      ? optimize({ plan, objective: 'order-and-start', keepWarmupFirst }, series)
-      : null,
-    [showRecommendation, totalMinutes, plan, series, keepWarmupFirst],
-  );
-
-  const undoPlan = undo && undo.after.groundId === plan.groundId && undo.after.date === plan.date &&
-    undo.after.startMinute === plan.startMinute &&
-    plan.order.every((id, i) => id === undo.after.order[i] && plan.minutes[id] === undo.after.minutes[id])
-    ? undo.before : null;
-
-  const changeOrder = (order: ActivityId[]) => {
-    setUndo({ before: plan, after: { ...plan, order } });
-    onChangeOrder(order);
-    setShowRecommendation(false);
+  const change = (after: Plan) => {
+    setUndo({ before: plan, after });
+    setPreview(false);
+    if (after.startMinute === plan.startMinute) onChangeOrder(after.order);
+    else onApplyPlan(after);
   };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIdx = plan.order.indexOf(active.id as ActivityId);
-    const newIdx = plan.order.indexOf(over.id as ActivityId);
-    if (oldIdx < 0 || newIdx < 0) return;
-    changeOrder(moveItem(plan.order, oldIdx, newIdx));
+  const move = (from: number, to: number) => {
+    if (from === to || Math.min(from, to) < (lock ? 1 : 0) || Math.max(from, to) >= plan.order.length) return;
+    change({ ...plan, order: moveItem(plan.order, from, to) });
   };
-
-  const handleUseRecommended = () => {
-    if (!optResult) return;
-    setUndo({ before: plan, after: optResult.recommendedPlan });
-    setShowRecommendation(false);
-    onApplyPlan(optResult.recommendedPlan);
-  };
-
-  const handleUndo = () => {
-    if (!undoPlan) return;
-    onApplyPlan(undoPlan);
-    setUndo(null);
-    setShowRecommendation(false);
-  };
-
-  const diffFromConv = roundHalfUp(currentSim.totalUg - conventionalSim.totalUg, 1);
-
+  const canUndo =
+    undo &&
+    (!lock || undo.before.order[0] === 'warmup') &&
+    JSON.stringify(undo.after) === JSON.stringify(plan);
+  const improvement = result && result.recommended.totalUg < result.baseline.totalUg;
   return (
-    <section className="co-panel" aria-labelledby="schedule-studio-heading" data-slot="schedule-studio">
-      <div className="caw-studio-header">
+    <section id="drills" className="co-panel lineup" aria-labelledby="lineup-title">
+      <div className="spread">
         <div>
-          <span className="co-eyebrow">Batting order</span>
-          <h2 id="schedule-studio-heading">Rearrange your drills</h2>
+          <span className="co-eyebrow">
+            Drill contributions · {simulation.mode === 'quick' ? 'Quick' : 'Hourly'}
+          </span>
+          <h2 id="lineup-title">Training lineup</h2>
         </div>
-        <span className="caw-studio-badge" data-slot="studio-mode-note">
-          Hour-by-hour estimate
-        </span>
+        <strong className="co-mono" data-testid="editor-total-minutes">
+          {simulation.totalMinutes} min · {formatUg(simulation.totalUg)} µg
+        </strong>
       </div>
-
-      <p className="caw-minutes-line" data-testid="minutes-preserved" data-slot="minutes-preserved">
-        Training minutes: <strong className="co-mono">{totalMinutes} → {totalMinutes}</strong> (unchanged)
-      </p>
-
-      <div className="caw-schedule-group" data-slot="schedule-conventional">
-        <h3>
-          Conventional order — <span className="co-mono">{formatUg(conventionalSim.totalUg)} µg</span>
-        </h3>
-        <div className="caw-bar-row">
-          {DEFAULT_ORDER.map((id) => {
-            const mins = plan.minutes[id];
-            if (mins === 0) return null;
-            return (
-              <div key={id} className="caw-bar-segment" style={{ flexGrow: mins }}>
-                <ActivityIcon id={id} size={13} /> {LABEL_BY_ID[id]} ({mins}m)
-              </div>
-            );
-          })}
-        </div>
+      <div className="spread">
+        <label>
+          <input
+            type="checkbox"
+            checked={lock}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setLock(checked);
+              setUndo(null);
+              setPreview(false);
+              if (checked && plan.order[0] !== 'warmup')
+                onChangeOrder(moveItem(plan.order, plan.order.indexOf('warmup'), 0));
+            }}
+          />{' '}
+          Keep warm-up first
+        </label>
+        <small>Drag the handle, use Alt + ↑ / ↓ or choose Earlier or Later.</small>
       </div>
-
-      <div className="caw-schedule-group" data-slot="schedule-yours">
-        <h3>
-          Your arrangement — <span className="co-mono" data-testid="studio-current-ug">{formatUg(currentSim.totalUg)} µg</span>{' '}
-          <small className="caw-diff-note">
-            ({diffFromConv === 0 ? 'same as conventional' : `${diffFromConv > 0 ? '+' : ''}${formatUg(diffFromConv)} µg vs conventional`})
-          </small>
-        </h3>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={plan.order} strategy={horizontalListSortingStrategy}>
-            <div className="caw-chip-list">
-              {plan.order.map((id, idx) => (
-                <SortableChip
-                  key={id}
-                  id={id}
-                  minutes={plan.minutes[id]}
-                  index={idx}
-                  totalCount={plan.order.length}
-                  keepWarmupFirst={keepWarmupFirst}
-                  onMoveEarlier={() => changeOrder(moveEarlier(plan.order, id))}
-                  onMoveLater={() => changeOrder(moveLater(plan.order, id))}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      </div>
-
-      <div className="caw-studio-actions">
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={({ active, over }) => {
+          if (over)
+            move(plan.order.indexOf(active.id as ActivityId), plan.order.indexOf(over.id as ActivityId));
+        }}
+      >
+        <SortableContext items={plan.order} strategy={verticalListSortingStrategy}>
+          {plan.order.map((id, index) => (
+            <Drill key={id} {...{ id, index, simulation, lock, move, onMinutes }} />
+          ))}
+        </SortableContext>
+      </DndContext>
+      <span className="co-sr-only" role="status">
+        {plan.order.map(label).join(', ')} · {simulation.totalMinutes} minutes
+      </span>
+      {!simulation.totalMinutes && <p>No training minutes selected. Add five minutes to a drill to start.</p>}
+      {limitMessage && <p role="alert">{limitMessage}</p>}
+      <div className="spread optimizer">
+        <label>
+          <input
+            type="checkbox"
+            checked={searchTime}
+            onChange={(e) => {
+              setSearchTime(e.target.checked);
+              setPreview(false);
+            }}
+          />{' '}
+          Include other start times
+        </label>
         <button
-          type="button"
-          className="co-btn-primary"
-          data-slot="find-lower-button"
+          className="co-btn-primary magnetic"
           data-testid="find-lower-button"
-          disabled={totalMinutes === 0}
-          onClick={() => setShowRecommendation(true)}
+          disabled={!simulation.totalMinutes}
+          onClick={() => setPreview(true)}
         >
-          Find a lower-exposure arrangement
+          <span>Find better order</span>
         </button>
-
-        <button
-          type="button"
-          role="switch"
-          aria-checked={keepWarmupFirst}
-          className="co-btn-secondary"
-          onClick={() => setKeepWarmupFirst((v) => !v)}
-        >
-          <PinIcon size={14} /> Keep warm-up first: {keepWarmupFirst ? 'On' : 'Off'}
-        </button>
-
-        {undoPlan && (
-          <button type="button" className="co-btn-secondary" data-slot="undo-button" onClick={handleUndo}>
+        {canUndo && (
+          <button
+            className="co-btn-secondary"
+            onClick={() => {
+              onApplyPlan(undo.before);
+              setUndo(null);
+              setPreview(false);
+            }}
+          >
             Undo
           </button>
         )}
-
-        {optResult && (
-          <span className="caw-eval-pill co-mono" role="status">
-            Evaluated {optResult.candidatesEvaluated} arrangements
-          </span>
-        )}
+        <HoldButton
+          label="Discard edits"
+          alreadyDefault={alreadyDefault}
+          onConfirm={() => {
+            setPreview(false);
+            setUndo(null);
+            onReset();
+          }}
+        />
       </div>
-
-      {optResult && (
-        <div
-          className={`caw-review-card ${optResult.meaningful ? 'is-meaningful' : 'is-minimal'}`}
-          data-slot="schedule-recommended"
-          data-state={optResult.meaningful ? 'meaningful' : 'minimal'}
-        >
-          <h3>
-            {optResult.savedUg < 0 ? 'Lowest with warm-up first' : 'Recommended'} — {formatClock(optResult.recommendedPlan.startMinute)} —{' '}
-            <span className="co-mono">{formatUg(optResult.recommended.totalUg)} µg</span>{' '}
-            ({optResult.savedUg < 0 ? `+${formatUg(-optResult.savedUg)} µg` :
-              optResult.savedUg > 0 ? `−${formatUg(optResult.savedUg)} µg / −${formatPct(optResult.savedPct)}` : '0.0% change'})
-          </h3>
-          <div className="caw-bar-row">
-            {optResult.recommendedPlan.order.map((id) => {
-              const mins = optResult.recommendedPlan.minutes[id];
-              if (mins === 0) return null;
-              return (
-                <div key={id} className="caw-bar-segment is-rec" style={{ flexGrow: mins }}>
-                  {LABEL_BY_ID[id]} ({mins}m)
-                </div>
-              );
-            })}
-          </div>
-          <ul>
-            {optResult.reasons.map((reason, i) => (
-              <li key={i}>{reason}</li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className="co-btn-primary"
-            data-slot="use-recommended-button"
-            disabled={optResult.savedUg < 0}
-            onClick={handleUseRecommended}
-          >
-            Use this arrangement
-          </button>
+      <small>Optimization always uses hourly estimates and keeps every drill’s minutes.</small>
+      {result && (
+        <div className="proposal" role="status">
+          <p>
+            Current · {istClock(plan.startMinute)} IST · {plan.order.map(label).join(' → ')} ·{' '}
+            {formatUg(result.baseline.totalUg)} µg
+          </p>
+          {improvement ? (
+            <>
+              <p>
+                Recommended — {istClock(result.recommendedPlan.startMinute)} IST ·{' '}
+                {result.recommendedPlan.order.map(label).join(' → ')} · {formatUg(result.recommended.totalUg)}{' '}
+                µg
+              </p>
+              <strong>
+                −{formatUg(result.baseline.totalUg - result.recommended.totalUg)} µg ·{' '}
+                {simulation.totalMinutes} min
+              </strong>{' '}
+              <button className="co-btn-primary" onClick={() => change(result.recommendedPlan)}>
+                Apply new order
+              </button>
+            </>
+          ) : (
+            <p>
+              {searchTime
+                ? 'No better arrangement found in the search.'
+                : 'No better arrangement found for this time.'}
+            </p>
+          )}
         </div>
       )}
     </section>
   );
-}
+});

@@ -1,0 +1,183 @@
+body:has(.co-intro) {
+  overflow: hidden;
+}
+.co-intro,
+.delivery-film,
+.co-intro picture {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+}
+.delivery-film,
+.co-intro picture {
+  background: #061426;
+  z-index: 0;
+}
+.co-intro video,
+.co-intro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.intro-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: max(12px, env(safe-area-inset-top)) 3%;
+  background: linear-gradient(#030a16ed, transparent);
+}
+.intro-nav strong {
+  margin-right: auto;
+  font: 800 clamp(17px, 3vw, 30px) var(--font-display);
+}
+.intro-nav b {
+  color: var(--beam);
+}
+.intro-nav button {
+  border-radius: 22px;
+  min-height: 44px;
+  border: 1px solid #b7ceda;
+  background: #071624;
+  color: white;
+  font-weight: 700;
+  padding: 0 0.9em;
+}
+.handoff,
+.seam-ball {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+.handoff {
+  left: calc(50% - 18px);
+  top: calc(50% - 18px);
+  opacity: 0;
+}
+.handoff:before {
+  content: '';
+  position: absolute;
+  width: 180px;
+  left: -72px;
+  top: 15px;
+  height: 6px;
+  border-block: 2px solid white;
+  transform: scaleX(var(--line));
+  opacity: var(--line);
+}
+.seam-ball {
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #ffb191, #ed3823 30%, #b20917 57%, #571222 80%);
+  box-shadow:
+    0 3px 6px #020910b0,
+    inset 0 0 0 1px #ffd3a3;
+  transform: rotate(var(--spin, -35deg));
+  overflow: hidden;
+}
+.seam-ball:after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: -3px;
+  height: 42px;
+  width: 14px;
+  border-radius: 50%;
+  border-left: 3px double white;
+  outline: 1px dashed #ffeedf;
+}
+
+/* Keep the flight ball and wordmark single during the final crossfade. */
+[inert] .rail-ball,
+[inert] .mast .brand,
+[inert] .mast-actions {
+  visibility: hidden;
+}
+
+.sound-gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #061426;
+}
+.sound-gate picture {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.sound-gate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45) blur(3px);
+  transform: scale(1.03);
+}
+.sound-gate-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 22, 36, 0.35), rgba(4, 9, 16, 0.88) 72%);
+}
+.sound-gate-card {
+  position: relative;
+  z-index: 2;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  padding: clamp(24px, 5vw, 40px);
+  border-radius: 18px;
+  border: 1px solid rgba(200, 255, 61, 0.4);
+  background: rgba(10, 20, 30, 0.82);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.sound-gate-badge {
+  font: 700 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--beam);
+  border: 1px solid rgba(200, 255, 61, 0.45);
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: rgba(200, 255, 61, 0.1);
+}
+.sound-gate-card h1 {
+  margin: 0;
+  font: italic 800 clamp(44px, 10vw, 68px) / 0.95 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.sound-gate-card h1 b {
+  color: var(--beam);
+}
+.sound-gate-card p {
+  margin: 0;
+  color: #d4e3ec;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 36ch;
+}
+.sound-gate-btn {
+  margin-top: 6px;
+  min-height: 48px;
+  padding: 0 28px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 999px;
+}
+.intro-sound-pill {
+  font: 700 12px var(--font-mono);
+  color: var(--ink);
+  background: var(--beam);
+  padding: 6px 12px;
+  border-radius: 999px;
+}

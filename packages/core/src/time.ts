@@ -1,4 +1,4 @@
-import { ACTIVITY_IDS, type Plan } from '@cleanair/contracts';
+import { ACTIVITY_IDS, type Plan } from '@cleanair/contracts/constants';
 
 /** Minutes since local midnight -> "2:00 PM", "12:45 PM", "12:00 AM" (1440 -> "12:00 AM"). Pure integer maths, no Date. */
 export function formatClock(minute: number): string {

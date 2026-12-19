@@ -51,6 +51,43 @@ it('provisions the two app handlers, storage, throttle, schedule and isolated SP
     expect(runInNewContext(code + '\nhandler({request:{uri:uri}}).uri', { uri })).toBe(expected);
   }
   template.resourceCountIs('AWS::Budgets::Budget', 0);
+  template.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+    ResponseHeadersPolicyConfig: {
+      CustomHeadersConfig: {
+        Items: Match.arrayWith([
+          Match.objectLike({
+            Header: 'Content-Security-Policy',
+            Override: true,
+          }),
+        ]),
+      },
+    },
+  });
   expect(JSON.stringify(template.toJSON())).not.toContain('bedrock:InvokeModel');
   for (const name of ['SiteUrl','ApiBaseUrl','TableName','Region']) template.hasOutput(name, {});
+}, 120000);
+
+it('enables retention and PITR when protectData=true and validates alertEmail', () => {
+  const app = new App({ context: { protectData: 'true', alertEmail: 'ops@example.com' } });
+  const stack = new CleanAirStack(app, 'CleanAirProdStack', {
+    env: { account: '1'.repeat(12), region: 'ap-south-1' },
+  });
+  const template = Template.fromStack(stack);
+  template.hasResourceProperties('AWS::DynamoDB::Table', {
+    PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+  });
+  template.hasResource('AWS::DynamoDB::Table', {
+    DeletionPolicy: 'Retain',
+    UpdateReplacePolicy: 'Retain',
+  });
+  template.hasResource('AWS::S3::Bucket', {
+    DeletionPolicy: 'Retain',
+    UpdateReplacePolicy: 'Retain',
+  });
+  template.resourceCountIs('AWS::Budgets::Budget', 1);
+
+  const badApp = new App({ context: { alertEmail: 'not-an-email' } });
+  expect(() => new CleanAirStack(badApp, 'BadEmailStack', {
+    env: { account: '1'.repeat(12), region: 'ap-south-1' },
+  })).toThrow(/alertEmail/);
 }, 120000);

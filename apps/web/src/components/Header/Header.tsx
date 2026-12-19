@@ -1,40 +1,92 @@
-import { CricketBallIcon } from '../Icons/Icons';
+import { memo, useContext, useEffect, useState } from 'react';
+import { CricketBallIcon, SoundIcon } from '../Icons/Icons';
+import { SoundControl } from '../OpeningSequence/OpeningSequence';
 import './Header.css';
 
 interface HeaderProps {
   onReset: () => void;
   offline: boolean;
   onOpenGuide: () => void;
+  onOpenDetails?: () => void;
+  ground: string;
+  date: string;
+  time: string;
+  mass: string;
 }
-
-export function Header({ onReset, offline, onOpenGuide }: HeaderProps) {
+export const Header = memo(function Header({
+  onReset,
+  offline,
+  onOpenGuide,
+  onOpenDetails,
+  ground,
+  date,
+  time,
+  mass,
+}: HeaderProps) {
+  const [compact, setCompact] = useState(false);
+  const { soundEnabled, soundStatus, toggleSound } = useContext(SoundControl);
+  useEffect(() => {
+    const update = () => setCompact(window.scrollY > 210);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   return (
-    <header className="caw-header" data-slot="header">
-      <div className="caw-header-brand">
-        <CricketBallIcon size={24} />
-        <h1 className="caw-wordmark" data-slot="product-name">
-          <span>Clear</span> <span className="caw-wordmark-outline">Over</span>
-        </h1>
-        <span className="caw-tagline-mini">Same training. Cleaner hour.</span>
-      </div>
-
-      <div className="caw-header-actions">
-        <button type="button" className="co-btn-secondary" onClick={onReset}>Reset plan</button>
-        {offline && (
-          <span className="caw-offline" data-slot="offline-status" role="status">
-            Offline · saved data
+    <header className="caw-header" data-compact={compact}>
+      <div className="mast">
+        <a className="brand" href="#setup-rail">
+          <CricketBallIcon size={30} /> CLEAR <b>OVER</b>
+        </a>
+        <nav aria-label="Planner">
+          <a href="#setup-rail">Plan</a>
+          <a href="#drills" onClick={onOpenDetails}>
+            Drills
+          </a>
+          <a href="#evidence" onClick={onOpenDetails}>
+            Evidence
+          </a>
+          <a href="#ticket" onClick={onOpenDetails}>
+            Share
+          </a>
+        </nav>
+        <div className="header-summary">
+          <span>
+            {ground} · {date}
           </span>
-        )}
-        <button
-          type="button"
-          className="co-btn-secondary caw-help-button"
-          data-slot="help-button"
-          onClick={onOpenGuide}
-          aria-label="Open quick guide"
-        >
-          ?
-        </button>
+          <strong data-summary-clock>{time} IST</strong> <b>{mass} µg</b>
+          <a href="#setup-rail">Jump to setup</a>
+        </div>
+        <div className="mast-actions">
+          <button
+            type="button"
+            className="sound-toggle"
+            data-slot="sound-toggle"
+            data-sound={soundEnabled ? 'on' : 'off'}
+            aria-pressed={soundEnabled}
+            title="Sound is required for Clear Over. Click to test audio."
+            onClick={toggleSound}
+          >
+            <SoundIcon on={soundEnabled} size={16} />
+            <span className="sound-label">Sound ON</span>
+          </button>
+          <button type="button" onClick={onOpenGuide}>
+            Help
+          </button>
+          <button type="button" onClick={onReset}>
+            Reset plan
+          </button>
+        </div>
       </div>
+      {soundStatus && (
+        <span className="co-sr-only" role="status">
+          {soundStatus}
+        </span>
+      )}
+      {offline && (
+        <span className="offline" role="status">
+          Offline · saved data
+        </span>
+      )}
     </header>
   );
-}
+});

@@ -1,93 +1,91 @@
-.caw-start-section {
+.start-time label,
+.rail-ends {
   display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.caw-start-head {
-  display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.caw-start-clock {
-  color: var(--beam);
-  font-size: 0.95rem;
-}
-
-.caw-day-arc {
-  width: 100%;
-  height: 48px;
-  display: block;
-  background: rgba(6, 10, 14, 0.55);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.caw-start-presets {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.4rem;
-}
-
-.caw-start-preset {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  min-height: 48px;
-  padding: 0.35rem 0.25rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  cursor: pointer;
-  text-align: center;
-  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
-
-.caw-start-preset[data-state='selected'] {
-  background: var(--beam);
+.start-time label {
+  font-weight: 700;
+}
+.start-time label span,
+.rail-ends {
+  color: var(--muted);
+  font: 12px var(--font-mono);
+}
+.rail {
+  position: relative;
+  height: 54px;
+}
+.rail svg {
+  position: absolute;
+  left: 18px;
+  width: calc(100% - 36px);
+  height: 31px;
+}
+.crease {
+  position: absolute;
+  inset: 32px 18px auto;
+  height: 6px;
+  border-block: 1px solid #ccdce6;
+  background: #203543;
+}
+.rail input {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.rail input::-webkit-slider-thumb {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+}
+.rail input::-moz-range-thumb {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+}
+.presets {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 10px;
+}
+.presets i {
+  position: absolute;
+  height: 44px;
+  border-radius: 8px;
+  border: 2px solid var(--beam);
+  background: rgba(200, 255, 61, 0.14);
+  transition:
+    left 0.2s,
+    width 0.2s,
+    opacity 0.18s;
+  pointer-events: none;
+}
+.presets button {
+  position: relative;
+  background: transparent;
+  border-radius: 8px;
+  height: 44px;
+  border: 1px solid #6f8796;
+  font: 700 14px var(--font-mono);
+}
+.presets button[aria-pressed='true'] {
   color: var(--ink);
+  background: var(--beam);
   border-color: var(--beam);
 }
-
-.caw-start-preset[data-state='disabled'] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.caw-preset-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: 0.85rem;
-}
-
-.caw-start-preset small {
-  font-size: 0.64rem;
-  opacity: 0.82;
-}
-
-.caw-start-slider-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.caw-slider-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-
-.caw-limit-alert {
-  font-size: 0.82rem;
-  color: var(--smog);
-  border: 1px solid rgba(255, 77, 61, 0.5);
-  background: rgba(255, 77, 61, 0.1);
-  padding: 0.45rem 0.65rem;
-  border-radius: 6px;
+@media (max-width: 344px) {
+  .presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

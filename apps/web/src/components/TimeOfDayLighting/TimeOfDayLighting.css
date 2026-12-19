@@ -1,0 +1,137 @@
+/**
+ * TimeOfDayLighting CSS
+ * 
+ * Utility classes and animations for lighting effects
+ */
+
+/* Lighting transition animation */
+.lighting-transition {
+  transition: 
+    background-color 1.5s ease-in-out,
+    color 1.5s ease-in-out,
+    border-color 1.5s ease-in-out,
+    box-shadow 1.5s ease-in-out;
+}
+
+/* Fast lighting transition for immediate changes */
+.lighting-transition-fast {
+  transition: 
+    background-color 0.5s ease-in-out,
+    color 0.5s ease-in-out,
+    border-color 0.5s ease-in-out,
+    box-shadow 0.5s ease-in-out;
+}
+
+/* Sky gradient background utility */
+.lighting-sky-gradient {
+  background: linear-gradient(to bottom, var(--sky-gradient-top), var(--sky-gradient-bottom));
+}
+
+/* Rim light effect utility */
+.lighting-rim-effect {
+  box-shadow: 
+    0 0 20px var(--rim-color),
+    inset 0 0 20px var(--rim-color);
+}
+
+/* Ambient glow effect utility */
+.lighting-ambient-glow {
+  box-shadow: 0 0 40px var(--ambient-color);
+}
+
+/* CSS custom properties for lighting states */
+:root {
+  /* Dawn */
+  --lighting-dawn-rim: #FFB6C1;
+  --lighting-dawn-ambient: #FFE4B5;
+  --lighting-dawn-sky-top: #1a1a2e;
+  --lighting-dawn-sky-bottom: #FFA07A;
+
+  /* Morning */
+  --lighting-morning-rim: #FFF8DC;
+  --lighting-morning-ambient: #FFFACD;
+  --lighting-morning-sky-top: #87CEEB;
+  --lighting-morning-sky-bottom: #FFE4B5;
+
+  /* Afternoon */
+  --lighting-afternoon-rim: #FFFFFF;
+  --lighting-afternoon-ambient: #F0E68C;
+  --lighting-afternoon-sky-top: #4682B4;
+  --lighting-afternoon-sky-bottom: #FFDAB9;
+
+  /* Evening */
+  --lighting-evening-rim: #FF8C00;
+  --lighting-evening-ambient: #FFD700;
+  --lighting-evening-sky-top: #2F4F4F;
+  --lighting-evening-sky-bottom: #FF6347;
+
+  /* Floodlight */
+  --lighting-floodlight-rim: #E0E0E0;
+  --lighting-floodlight-ambient: #D3D3D3;
+  --lighting-floodlight-sky-top: #1C1C1C;
+  --lighting-floodlight-sky-bottom: #2F2F2F;
+}
+
+/* Lighting state classes for direct application */
+.lighting-dawn {
+  --rim-color: var(--lighting-dawn-rim);
+  --ambient-color: var(--lighting-dawn-ambient);
+  --sky-gradient-top: var(--lighting-dawn-sky-top);
+  --sky-gradient-bottom: var(--lighting-dawn-sky-bottom);
+}
+
+.lighting-morning {
+  --rim-color: var(--lighting-morning-rim);
+  --ambient-color: var(--lighting-morning-ambient);
+  --sky-gradient-top: var(--lighting-morning-sky-top);
+  --sky-gradient-bottom: var(--lighting-morning-sky-bottom);
+}
+
+.lighting-afternoon {
+  --rim-color: var(--lighting-afternoon-rim);
+  --ambient-color: var(--lighting-afternoon-ambient);
+  --sky-gradient-top: var(--lighting-afternoon-sky-top);
+  --sky-gradient-bottom: var(--lighting-afternoon-sky-bottom);
+}
+
+.lighting-evening {
+  --rim-color: var(--lighting-evening-rim);
+  --ambient-color: var(--lighting-evening-ambient);
+  --sky-gradient-top: var(--lighting-evening-sky-top);
+  --sky-gradient-bottom: var(--lighting-evening-sky-bottom);
+}
+
+.lighting-floodlight {
+  --rim-color: var(--lighting-floodlight-rim);
+  --ambient-color: var(--lighting-floodlight-ambient);
+  --sky-gradient-top: var(--lighting-floodlight-sky-top);
+  --sky-gradient-bottom: var(--lighting-floodlight-sky-bottom);
+}
+
+/* Keyframe animations for smooth lighting transitions */
+@keyframes dawn-pulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes floodlight-flicker {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* Animation utilities */
+.lighting-dawn-pulse {
+  animation: dawn-pulse 4s ease-in-out infinite;
+}
+
+.lighting-floodlight-flicker {
+  animation: floodlight-flicker 0.1s ease-in-out infinite;
+}

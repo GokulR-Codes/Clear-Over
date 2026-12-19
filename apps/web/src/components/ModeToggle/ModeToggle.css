@@ -34,19 +34,11 @@
   width: calc(50% - 4px);
   border-radius: var(--radius-pill);
   background: var(--beam);
-  transition: transform var(--dur-mid) var(--ease-spring);
+  transition: transform 220ms var(--ease-spring);
 }
 
 .caw-switch-thumb.is-right {
   transform: translateX(100%);
-}
-
-.caw-squash-switch:active .caw-switch-thumb {
-  transform: scaleX(1.12) scaleY(0.86);
-}
-
-.caw-squash-switch:active .caw-switch-thumb.is-right {
-  transform: translateX(100%) scaleX(1.12) scaleY(0.86);
 }
 
 .caw-switch-label {

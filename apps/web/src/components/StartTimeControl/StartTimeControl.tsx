@@ -1,121 +1,138 @@
-import { DAY_END_MINUTE, START_PRESETS, STEP_MIN, type ConcentrationPoint } from '@cleanair/contracts';
-import { formatClock } from '../../lib/engineAdapter';
-import { CheckIcon } from '../Icons/Icons';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import { DAY_END_MINUTE, START_PRESETS, STEP_MIN, type ConcentrationPoint } from '@cleanair/contracts/constants';
+import { istClock, formatUg } from '../../lib/format';
+import { BallRailMarker } from '../BallRailMarker/BallRailMarker';
+import { reducedMotion } from '../../lib/motion';
 import './StartTimeControl.css';
 
-interface StartTimeControlProps {
+interface Props {
   startMinute: number;
   totalMinutes: number;
+  mass: number;
   limitMessage: string | null;
   points: ConcentrationPoint[];
   onChange: (minute: number) => void;
 }
-
-const PRESET_CAPTIONS: Record<number, string> = {
-  360: 'Dawn nets',
-  600: 'Morning',
-  840: 'Afternoon',
-  1080: 'Floodlights',
-};
-
-export function StartTimeControl({ startMinute, totalMinutes, limitMessage, points, onChange }: StartTimeControlProps) {
-  const maxStart = Math.max(0, DAY_END_MINUTE - totalMinutes);
-  const maxPm = Math.max(60, ...points.map((p) => p.pm25));
-
-  // Build simple 24h day-arc path reflecting PM2.5 glow profile
-  const arcPoints = points.map((pt) => {
-    const x = 12 + (pt.minute / DAY_END_MINUTE) * 276;
-    const y = 42 - (pt.pm25 / maxPm) * 28;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const puckX = 12 + (startMinute / DAY_END_MINUTE) * 276;
-
+export const StartTimeControl = memo(function StartTimeControl({
+  startMinute,
+  totalMinutes,
+  mass,
+  limitMessage,
+  points,
+  onChange,
+}: Props) {
+  const max = DAY_END_MINUTE - totalMinutes;
+  const presets = useRef<HTMLDivElement>(null);
+  const selected = START_PRESETS.findIndex((p) => p.minute === startMinute);
+  useLayoutEffect(() => {
+    const wrap = presets.current!;
+    const pill = wrap.querySelector('i')!;
+    const align = () => {
+      const active = wrap.querySelectorAll('button')[selected];
+      if (!active) {
+        pill.style.opacity = '0';
+        return;
+      }
+      const cross = pill.offsetTop !== active.offsetTop;
+      if (cross && !reducedMotion() && pill.style.width) {
+        const ghost = pill.cloneNode() as HTMLElement;
+        wrap.append(ghost);
+        const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], 180);
+        fade.onfinish = () => ghost.remove();
+        pill.animate([{ opacity: 0 }, { opacity: 1 }], 180);
+      }
+      Object.assign(pill.style, {
+        top: active.offsetTop + 'px',
+        left: active.offsetLeft + 'px',
+        width: active.offsetWidth + 'px',
+        opacity: '1',
+        transition: cross ? 'none' : '',
+      });
+    };
+    align();
+    if (!window.ResizeObserver) return;
+    const observer = new ResizeObserver(align);
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [selected]);
+  const profilePoints = useMemo(() => {
+    const scale = Math.max(1, ...points.map((p) => p.pm25));
+    const profile = points
+      .filter((p) => p.minute <= max)
+      .map((p) => (p.minute / max) * 100 + ',' + (30 - (p.pm25 / scale) * 29));
+    const last = points[Math.floor(max / 60)];
+    const next = points[Math.ceil(max / 60)];
+    if (last && next && max % 60)
+      profile.push('100,' + (30 - ((last.pm25 + ((next.pm25 - last.pm25) * (max % 60)) / 60) / scale) * 29));
+    return profile.join(' ');
+  }, [points, max]);
   return (
-    <section className="caw-start-section" aria-labelledby="start-time-heading" data-slot="start-time-control">
-      <div className="caw-start-head">
-        <h3 id="start-time-heading">Practice start time</h3>
-        <strong className="co-mono caw-start-clock" data-testid="start-time-readout" data-slot="start-time-readout">
-          {formatClock(startMinute)}
-        </strong>
-      </div>
-
-      {/* Day-arc PM2.5 profile preview */}
-      <svg viewBox="0 0 300 48" className="caw-day-arc" aria-hidden="true">
-        <defs>
-          <linearGradient id="coArcGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="var(--haze)" />
-            <stop offset="28%" stopColor="var(--smog)" />
-            <stop offset="58%" stopColor="var(--clear)" />
-            <stop offset="82%" stopColor="var(--haze)" />
-            <stop offset="100%" stopColor="var(--demo)" />
-          </linearGradient>
-        </defs>
-        <polyline
-          points={arcPoints.join(' ')}
-          fill="none"
-          stroke="url(#coArcGrad)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.85"
-        />
-        <line x1={puckX} y1="6" x2={puckX} y2="44" stroke="var(--beam)" strokeWidth="1.5" strokeDasharray="3 2" />
-        <circle cx={puckX} cy="24" r="5" fill="var(--beam)" stroke="var(--ink)" strokeWidth="2" />
-      </svg>
-
-      <div className="caw-start-presets" role="radiogroup" aria-label="Start time presets">
-        {START_PRESETS.map((preset) => {
-          const disabled = preset.minute + totalMinutes > DAY_END_MINUTE;
-          const checked = startMinute === preset.minute;
-          return (
-            <label
-              key={preset.minute}
-              className="caw-start-preset"
-              data-slot="start-preset"
-              data-state={disabled ? 'disabled' : checked ? 'selected' : 'default'}
-            >
-              <input
-                type="radio"
-                name="start-preset"
-                value={preset.minute}
-                checked={checked}
-                disabled={disabled}
-                onChange={() => onChange(preset.minute)}
-                className="co-sr-only"
-              />
-              <span className="caw-preset-top">
-                <strong>{preset.label}</strong>
-                {checked && <CheckIcon size={12} />}
-              </span>
-              <small>{disabled ? 'Past midnight' : (PRESET_CAPTIONS[preset.minute] ?? '')}</small>
-            </label>
-          );
-        })}
-      </div>
-
-      <div className="caw-start-slider-row">
-        <label htmlFor="start-time-range" className="caw-slider-label">
-          <span>Slide start (5-min steps)</span>
-          <span className="co-mono">00:00 – {formatClock(maxStart)}</span>
-        </label>
+    <section className="start-time">
+      <label htmlFor="start-time-range">
+        Practice start <span>IST · 5 min steps</span>
+      </label>
+      <div className="rail">
+        <svg aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none">
+          <polyline
+            points={profilePoints}
+            stroke="#75a7b9"
+            strokeWidth="1.5"
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <div className="crease">
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              left: (startMinute / max) * 100 + '%',
+              width: 0,
+              pointerEvents: 'none',
+            }}
+          >
+            <BallRailMarker startMinute={startMinute} />
+          </div>
+        </div>
         <input
           id="start-time-range"
           type="range"
-          className="co-range"
           min={0}
-          max={maxStart}
+          max={max}
           step={STEP_MIN}
-          value={Math.min(startMinute, maxStart)}
-          onChange={(e) => onChange(Number(e.target.value))}
-          data-slot="start-time-slider"
+          value={startMinute}
+          aria-valuetext={istClock(startMinute) + ' IST, ' + formatUg(mass) + ' micrograms'}
+          onChange={(e) => onChange(+e.target.value)}
         />
       </div>
-
-      {limitMessage && (
-        <p className="caw-limit-alert" role="alert" data-slot="limit-message">
-          {limitMessage}
-        </p>
-      )}
+      <div className="rail-ends">
+        <span>00:00</span>
+        <span>Latest {istClock(max)}</span>
+      </div>
+      <div className="presets" ref={presets} role="group" aria-label="Start time presets">
+        <i aria-hidden="true" />
+        {START_PRESETS.map(({ minute }, i) => (
+          <button
+            key={minute}
+            data-slot="start-preset"
+            aria-pressed={selected === i}
+            disabled={minute > max}
+            onClick={() => onChange(minute)}
+            onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+              e.preventDefault();
+              const buttons = presets.current!.querySelectorAll<HTMLButtonElement>('button:enabled');
+              buttons[
+                (i + buttons.length + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1)) % buttons.length
+              ]?.focus();
+            }}
+          >
+            {istClock(minute)}
+          </button>
+        ))}
+      </div>
+      {limitMessage && <p role="alert">{limitMessage}</p>}
     </section>
   );
-}
+});

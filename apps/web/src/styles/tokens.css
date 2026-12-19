@@ -37,9 +37,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not([data-motion='enabled']) {
     --dur-fast: 0ms;
     --dur-mid: 0ms;
     --dur-haze: 0ms;
   }
+}
+
+:root[data-motion='reduced'] {
+  --dur-fast: 0ms;
+  --dur-mid: 0ms;
+  --dur-haze: 0ms;
 }

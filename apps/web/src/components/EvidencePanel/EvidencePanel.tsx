@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Evidence } from '@cleanair/contracts';
 import { formatQualityLabel } from '../../lib/format';
 import './EvidencePanel.css';
@@ -7,7 +8,7 @@ interface EvidencePanelProps {
   highlightedNote?: string | null;
 }
 
-export function EvidencePanel({ evidence, highlightedNote }: EvidencePanelProps) {
+export const EvidencePanel = memo(function EvidencePanel({ evidence, highlightedNote }: EvidencePanelProps) {
   return (
     <section className="co-panel" aria-labelledby="evidence-heading" data-slot="evidence-panel">
       <span className="co-eyebrow">Pitch report</span>
@@ -72,4 +73,4 @@ export function EvidencePanel({ evidence, highlightedNote }: EvidencePanelProps)
       </div>
     </section>
   );
-}
+});

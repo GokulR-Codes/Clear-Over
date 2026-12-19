@@ -14,8 +14,8 @@
     "@aws-sdk/lib-dynamodb": "^3.900.0",
     "@cleanair/contracts": "*",
     "@cleanair/core": "*",
-    "zod": "^3.23.8",
-    "@cleanair/forecast": "*"
+    "@cleanair/forecast": "*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.147",

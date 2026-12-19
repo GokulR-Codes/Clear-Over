@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { useLighting } from '../TimeOfDayLighting';
+import { IntroActive } from '../OpeningSequence/OpeningSequence';
+import { useReducedMotion } from '../../lib/motion';
 import './HazeStage.css';
 
 interface HazeStageProps {
-  pm25: number;
-  windFromDeg: number;
-  hasSpike: boolean;
+  windFromDeg?: number;
 }
 
 interface Particle {
@@ -12,12 +13,11 @@ interface Particle {
   y: number;
   vx: number;
   vy: number;
-  r: number;
+  size: number;
   a: number;
-  isPlume: boolean;
 }
 
-// Deterministic mulberry32 PRNG for recordable runs
+// Deterministic mulberry32 PRNG for repeatable, subtle downwind drift
 function mulberry32(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -28,29 +28,38 @@ function mulberry32(seed: number) {
   };
 }
 
-function tintForPm25(pm25: number): [number, number, number] {
-  if (pm25 <= 45) return [57, 245, 181]; // --clear
-  if (pm25 <= 70) return [200, 255, 61]; // --beam
-  if (pm25 <= 100) return [255, 176, 32]; // --haze
-  return [255, 77, 61]; // --smog
-}
-
-export function HazeStage({ pm25, windFromDeg, hasSpike }: HazeStageProps) {
+export function HazeStage({ windFromDeg }: HazeStageProps) {
+  const { currentLighting } = useLighting();
+  const intro = useContext(IntroActive);
+  const reduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef({ pm25, windFromDeg, hasSpike });
-  stateRef.current = { pm25, windFromDeg, hasSpike };
+  const effectiveDir = windFromDeg ?? currentLighting.hazeDirection;
+  const stateRef = useRef({
+    direction: currentLighting.hazeDirection,
+    effectiveDir,
+    rimColor: currentLighting.rimColor,
+  });
+  stateRef.current = {
+    direction: currentLighting.hazeDirection,
+    effectiveDir,
+    rimColor: currentLighting.rimColor,
+  };
 
   useEffect(() => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (reduced || intro || document.documentElement.hasAttribute('data-low-fx')) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext('2d');
+    } catch {
+      return;
+    }
     if (!ctx) return;
 
     const isMobile = window.innerWidth < 768;
-    const count = isMobile ? 220 : 520;
+    const count = isMobile ? 16 : 28;
     const rand = mulberry32(42026);
     const particles: Particle[] = [];
 
@@ -58,12 +67,10 @@ export function HazeStage({ pm25, windFromDeg, hasSpike }: HazeStageProps) {
     let h = window.innerHeight;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = Math.max(1, window.innerWidth);
+      h = Math.max(1, window.innerHeight);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
@@ -72,87 +79,74 @@ export function HazeStage({ pm25, windFromDeg, hasSpike }: HazeStageProps) {
       particles.push({
         x: rand() * w,
         y: rand() * h,
-        vx: (rand() - 0.5) * 0.4,
-        vy: (rand() - 0.5) * 0.25,
-        r: 1 + rand() * 2.4,
-        a: 0.14 + rand() * 0.35,
-        isPlume: i % 9 === 0,
+        vx: (rand() - 0.5) * 0.25,
+        vy: (rand() - 0.5) * 0.16,
+        size: 1.5 + rand() * 1.5,
+        a: 0.08 + rand() * 0.1,
       });
     }
 
-    const pointer = { x: -9999, y: -9999, active: false };
-    const fine = window.matchMedia?.('(pointer: fine)').matches;
-    const onMove = (e: PointerEvent) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.active = true;
-    };
-    const onLeave = () => {
-      pointer.active = false;
-    };
+    let heroVisible = true;
+    const heroEl = document.querySelector('#setup-rail');
+    const io =
+      heroEl && window.IntersectionObserver
+        ? new IntersectionObserver((entries) => {
+            heroVisible = entries.some((e) => e.isIntersecting);
+          })
+        : null;
+    if (heroEl && io) io.observe(heroEl);
 
-    if (fine) {
-      window.addEventListener('pointermove', onMove, { passive: true });
-      window.addEventListener('pointerleave', onLeave);
-    }
+    let interacting = false;
+    let pauseUntil = 0;
+    const pauseInteraction = () => {
+      interacting = true;
+    };
+    const resumeInteraction = () => {
+      interacting = false;
+    };
+    const pauseScrub = () => {
+      pauseUntil = performance.now() + 180;
+    };
+    window.addEventListener('pointerdown', pauseInteraction, { passive: true });
+    window.addEventListener('pointerup', resumeInteraction, { passive: true });
+    window.addEventListener('pointercancel', resumeInteraction, { passive: true });
+    window.addEventListener('input', pauseScrub, { passive: true });
     window.addEventListener('resize', resize);
 
-    let smoothedPm = stateRef.current.pm25;
     let rafId = 0;
     let running = true;
+    let lastDraw = 0;
 
-    const tick = () => {
+    const tick = (now: number) => {
       if (!running) return;
-      if (document.visibilityState === 'visible') {
+      if (
+        document.visibilityState === 'visible' &&
+        heroVisible &&
+        !interacting &&
+        now >= pauseUntil &&
+        now - lastDraw >= 34
+      ) {
+        lastDraw = now;
         const cur = stateRef.current;
-        smoothedPm += (cur.pm25 - smoothedPm) * 0.08;
-        const densityRatio = Math.max(0.28, Math.min(1, smoothedPm / 120));
-        const activeCount = Math.floor(particles.length * densityRatio);
-        const [cr, cg, cb] = tintForPm25(smoothedPm);
-
-        // Direction wind blows TO (opposite of windFromDeg)
-        const rad = ((cur.windFromDeg + 180 - 90) * Math.PI) / 180;
-        const windSpeed = 0.25 + densityRatio * 0.55;
-        const wx = Math.cos(rad) * windSpeed;
-        const wy = Math.sin(rad) * windSpeed;
+        // Direction specks drift TO (opposite of wind/haze FROM degrees)
+        const rad = ((cur.effectiveDir + 180 - 90) * Math.PI) / 180;
+        const wx = Math.cos(rad) * 0.35;
+        const wy = Math.sin(rad) * 0.35;
 
         ctx.clearRect(0, 0, w, h);
-
-        for (let i = 0; i < activeCount; i++) {
+        ctx.fillStyle = cur.rimColor;
+        for (let i = 0; i < particles.length; i++) {
           const p = particles[i]!;
           p.x += p.vx + wx;
           p.y += p.vy + wy;
-
-          if (cur.hasSpike && p.isPlume) {
-            p.y -= 0.7;
-          }
-
-          if (pointer.active) {
-            const dx = p.x - pointer.x;
-            const dy = p.y - pointer.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < 14400 && distSq > 1) {
-              const dist = Math.sqrt(distSq);
-              const force = ((120 - dist) / 120) * 1.6;
-              p.x += (dx / dist) * force;
-              p.y += (dy / dist) * force;
-            }
-          }
-
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
-          if (p.y < -10) p.y = h + 10;
-          if (p.y > h + 10) p.y = -10;
-
-          if (cur.hasSpike && p.isPlume) {
-            ctx.fillStyle = `rgba(255, 77, 61, ${p.a * 1.15})`;
-          } else {
-            ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${p.a * (0.45 + densityRatio * 0.55)})`;
-          }
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, cur.hasSpike && p.isPlume ? p.r * 1.45 : p.r, 0, Math.PI * 2);
-          ctx.fill();
+          if (p.x < -8) p.x = w + 8;
+          if (p.x > w + 8) p.x = -8;
+          if (p.y < -8) p.y = h + 8;
+          if (p.y > h + 8) p.y = -8;
+          ctx.globalAlpha = p.a;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
         }
+        ctx.globalAlpha = 1;
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -161,19 +155,23 @@ export function HazeStage({ pm25, windFromDeg, hasSpike }: HazeStageProps) {
     return () => {
       running = false;
       window.cancelAnimationFrame(rafId);
+      io?.disconnect();
+      window.removeEventListener('pointerdown', pauseInteraction);
+      window.removeEventListener('pointerup', resumeInteraction);
+      window.removeEventListener('pointercancel', resumeInteraction);
+      window.removeEventListener('input', pauseScrub);
       window.removeEventListener('resize', resize);
-      if (fine) {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerleave', onLeave);
-      }
     };
-  }, []);
+  }, [reduced, intro]);
+
+  if (reduced || intro) return null;
 
   return (
-    <div className="co-haze-stage" aria-hidden="true" data-spike={hasSpike ? 'true' : 'false'}>
-      <div className="co-floodlight co-floodlight-left" />
-      <div className="co-floodlight co-floodlight-right" />
-      {hasSpike && <div className="co-spike-plume" />}
+    <div
+      className="co-haze-stage"
+      aria-hidden="true"
+      data-haze-direction={Math.round(currentLighting.hazeDirection)}
+    >
       <canvas ref={canvasRef} className="co-haze-canvas" />
     </div>
   );

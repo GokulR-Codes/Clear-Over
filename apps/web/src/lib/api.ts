@@ -99,6 +99,12 @@ export const api = {
       signal,
     ),
   getForecasts: (signal?: AbortSignal) => request<Day[]>('/forecasts', {}, signal),
+  getIndiaForecast: (cityId: string, signal?: AbortSignal) =>
+    request<{ cityId: string; source: string; days: Day[] }>(
+      `/india/forecasts?city=${encodeURIComponent(cityId)}`,
+      {},
+      signal,
+    ),
   savePlan: (body: SavePlanRequest, fetchedAt: string, signal?: AbortSignal) =>
     request<SavedPlan>(
       '/plans?fetchedAt=' + encodeURIComponent(fetchedAt),

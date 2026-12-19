@@ -1,4 +1,4 @@
-# Clean Air Window
+# Clear Over · Clean Air Window
 
 Clear Over compares estimated PM2.5 inhalation across Bengaluru cricket practice times and drill orders while keeping training minutes fixed.
 
@@ -17,8 +17,16 @@ Open [the planner](http://127.0.0.1:5173). The browser and API run on ports 5173
 
 - Start with the latest shared complete recorded day, 21 November 2026. Change the ground, start time, minutes or drill order. Use **Replay a recorded rise** to reproduce the example above with the default training load.
 - Select a forecast date for CAMS Global. The local API refreshes the current and next two dates at startup and every 30 minutes. The browser only contacts your API. For an offline recording set `$env:REFRESH_FORECAST='off'` in PowerShell before starting the API.
-- Compare two plans on the same date or optimize the schedule. The captain's brief follows the selected calculation mode. The comparison, timeline and optimizer use hourly estimates.
+- Compare two plans on the same date or optimize the schedule. The captain's brief follows the selected calculation mode. The four scorecards use the selected mode. The replay plots both modes. Plan A/B, the optimizer, scenarios and historical model checks use hourly estimates.
 - Save a link or download a PNG. The link stores the original readings and works for 90 days on the same API. Anyone with the link can read it. A localhost link is local to the running installation.
+
+## Using the planner
+
+The first visit opens with a muted cricket delivery. Use **Enable sound**, **Skip intro** or Escape. Help can replay it with sound. Reduced motion uses a still and leaves the replay available for manual inspection. The practice rail uses five-minute steps and stops at midnight minus the current duration. Its red ball works with Arrow, Home and End keys. With the standard lineup, 22:00 IST is the last valid start.
+
+Preset percentages compare the displayed mass with the selected time. A star marks a minimum among available presets only. Ties share the star. Select a custom time to keep the four reference totals visible. The lineup supports handle dragging, Alt + Up/Down and earlier/later controls. Use **Find better order** to preview an hourly proposal, optionally including other start times, then apply or undo it.
+
+Local plans stay in the tab session where storage is available. Opening a shared URL uses the original readings. Editing it switches to a local copy using the current catalogue. Downloading a 1200×630 ticket also works while the API is offline.
 
 ## What the numbers mean
 
@@ -35,7 +43,7 @@ npm test
 npm run smoke
 ```
 
-Run smoke with both servers running. It creates a local test plan. For a deployed site use `npm run smoke -- https://your-distribution.example`. `npm run clean` removes build outputs only.
+Run smoke with both servers running and REFRESH_FORECAST=off. Install browser engines with `npx playwright install chromium firefox webkit` and run `npm run test:browser`. See the [browser guide](apps/web/README.md) and [asset credits](docs/CLEAR_OVER_ASSETS.md). It creates a local test plan. For a deployed site use `npm run smoke -- https://your-distribution.example`. `npm run clean` removes build outputs only.
 
 | Path | Purpose |
 | --- | --- |

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { appReducer, createInitialState } from './state/store';
 import { grounds, latestRecorded, snapshots, seriesFor } from '@cleanair/forecast';
 import { defaultPlan, simulate } from './lib/engineAdapter';
@@ -7,9 +7,19 @@ import { moveEarlier, moveItem, moveLater } from './lib/reorder';
 import { App } from './App';
 
 beforeEach(() => {
+  sessionStorage.clear();
+  sessionStorage.setItem(
+    'co_captain_v1',
+    JSON.stringify({ name: 'Virat', cityId: 'bengaluru', startMinute: 840, completed: true }),
+  );
   // jsdom has no 2D canvas. Exercise the reduced-motion UI for rendered tests.
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
+
+function openDetails() {
+  const btn = screen.queryByRole('button', { name: /Show details/i });
+  if (btn) fireEvent.click(btn);
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,14 +61,15 @@ describe('Clean Air Window', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     render(<App />);
     await screen.findByText(/Offline · saved data/);
-    expect(screen.getByTestId('model-total')).toBeTruthy();
+    openDetails();
+    expect(await screen.findByTestId('model-total')).toBeTruthy();
     fireEvent.click(screen.getByText('Replay a recorded rise'));
     expect(screen.getByTestId('kpi-total-ug').textContent).toContain('589.3');
     expect(screen.getByText(/you'd inhale an estimated 589.3/)).toBeTruthy();
     fireEvent.click(screen.getByTestId('mode-switch'));
     expect(screen.getByTestId('kpi-total-ug').textContent).toContain('260.0');
     fireEvent.click(screen.getByText('Reset plan'));
-    expect(screen.getByTestId('start-time-readout').textContent).toBe('2:00 PM');
+    expect(screen.getByTestId('start-time-readout').textContent).toBe('14:00 IST');
     expect(document.body.textContent).not.toMatch(/NaN|Infinity|synthetic/i);
   });
 
@@ -89,6 +100,7 @@ describe('Clean Air Window', () => {
       vi.fn(() => Promise.reject(new Error('offline'))),
     );
     render(<App />);
+    openDetails();
     fireEvent.click(screen.getByTestId('move-later-warmup'));
     const chips = screen.getAllByTestId(/^schedule-chip-/);
     expect(chips[1]?.getAttribute('data-testid')).toBe('schedule-chip-warmup');
@@ -108,20 +120,22 @@ describe('Clean Air Window', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     render(<App />);
     await screen.findByText(/Offline · saved data/i);
+    openDetails();
     fireEvent.click(screen.getByTestId('find-lower-button'));
     expect(screen.getByText(/Recommended —/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Increase Batting minutes'));
-    fireEvent.click(screen.getByText('Use this arrangement'));
+    fireEvent.click(screen.getByText('Apply new order'));
     expect(screen.getByTestId('editor-total-minutes').textContent).toContain('125 min');
     fireEvent.click(screen.getByText('Undo'));
     expect(screen.getByTestId('editor-total-minutes').textContent).toContain('125 min');
-    expect(screen.getByTestId('start-time-readout').textContent).toBe('2:00 PM');
+    expect(screen.getByTestId('start-time-readout').textContent).toBe('14:00 IST');
   });
 
   it('compares two plans with matching minutes and editable venue', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     render(<App />);
     await screen.findByText(/Offline · saved data/);
+    openDetails();
     fireEvent.change(screen.getByLabelText('Plan B start'), { target: { value: '840' } });
     expect(screen.getByTestId('plan-difference').textContent).toMatch(/same estimated mass/);
     fireEvent.change(screen.getByLabelText('Plan B ground'), { target: { value: grounds[1]!.id } });

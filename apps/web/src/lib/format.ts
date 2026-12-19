@@ -33,6 +33,50 @@ export function formatQualityLabel(quality: 'simulated' | 'sensor-near' | 'senso
 
 export function windDirectionLabel(deg: number): string {
   const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+  const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
   return dirs[idx] ?? 'N';
+}
+
+export const istClock = (minute: number) =>
+  [Math.floor(minute / 60), minute % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
+const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const shortWeekdayFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'short', timeZone: 'UTC' });
+const longWeekdayFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'long', timeZone: 'UTC' });
+const dayMonthFmt = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+const fullDateFmt = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function utcFromYmd(ymd: string): Date | null {
+  const m = YMD_RE.exec(ymd);
+  if (!m) return null;
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+}
+
+export function addDaysYmd(ymd: string, deltaDays: number): string {
+  const dt = utcFromYmd(ymd);
+  if (!dt) return ymd;
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+export function formatDateHeader(ymd: string): {
+  weekdayShort: string;
+  weekdayLong: string;
+  dayMonth: string;
+  fullLabel: string;
+} {
+  const dt = utcFromYmd(ymd);
+  if (!dt) return { weekdayShort: '', weekdayLong: '', dayMonth: ymd, fullLabel: ymd };
+  return {
+    weekdayShort: shortWeekdayFmt.format(dt).toUpperCase(),
+    weekdayLong: longWeekdayFmt.format(dt),
+    dayMonth: dayMonthFmt.format(dt),
+    fullLabel: fullDateFmt.format(dt),
+  };
 }

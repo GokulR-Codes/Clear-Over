@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SimulationResult } from '@cleanair/contracts';
 import { formatUg } from '../../lib/format';
 import './UncertaintyBand.css';
@@ -6,7 +7,7 @@ interface UncertaintyBandProps {
   hourlySimulation: SimulationResult;
 }
 
-export function UncertaintyBand({ hourlySimulation }: UncertaintyBandProps) {
+export const UncertaintyBand = memo(function UncertaintyBand({ hourlySimulation }: UncertaintyBandProps) {
   if (hourlySimulation.totalMinutes === 0) return null;
   const opt = hourlySimulation.scenarios.find((s) => s.id === 'optimistic');
   const pess = hourlySimulation.scenarios.find((s) => s.id === 'pessimistic');
@@ -28,4 +29,4 @@ export function UncertaintyBand({ hourlySimulation }: UncertaintyBandProps) {
       </p>
     </section>
   );
-}
+});

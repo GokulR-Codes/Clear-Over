@@ -1,48 +1,46 @@
-.co-cursor-layer {
-  position: fixed;
-  inset: 0;
+.magnetic span {
+  transition: translate 0.14s ease-out;
   pointer-events: none;
-  z-index: 1000;
-  overflow: hidden;
 }
-
-.co-cursor-dot {
+.seam-cursor {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 10px;
-  height: 10px;
+  z-index: 100;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--beam);
-  opacity: 0.72;
-  will-change: transform;
-  box-shadow: 0 0 12px rgba(200, 255, 61, 0.55);
+  border: 1px dashed white;
+  pointer-events: none;
+  transition: transform 60ms linear;
+  mix-blend-mode: difference;
 }
-
-.co-click-ripple {
-  position: fixed;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  margin-top: -6px;
+.seam-cursor:after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid white;
   border-radius: 50%;
-  border: 2px solid var(--beam);
-  animation: co-ripple-out 420ms var(--ease-out) forwards;
 }
-
-@keyframes co-ripple-out {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(4.8);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce), (pointer: coarse) {
-  .co-cursor-layer {
+@media (pointer: coarse) {
+  .seam-cursor {
     display: none;
   }
+  .magnetic span {
+    translate: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='enabled']) .seam-cursor {
+    display: none;
+  }
+  :root:not([data-motion='enabled']) .magnetic span {
+    translate: none !important;
+  }
+}
+:root[data-motion='reduced'] .seam-cursor {
+  display: none;
+}
+:root[data-motion='reduced'] .magnetic span {
+  translate: none !important;
 }

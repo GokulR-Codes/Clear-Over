@@ -1,112 +1,308 @@
-.caw-app-root {
-  position: relative;
-  min-height: 100vh;
-}
-
-.caw-foreground {
-  position: relative;
-  z-index: 1;
-}
-
 .caw-shell {
   max-width: 82rem;
-  margin: 0 auto;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  margin: auto;
+  padding: 20px 24px 64px;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
 }
-
 .caw-shared-notice {
-  padding: 0.6rem 0.85rem;
+  padding: 12px;
   border-left: 3px solid var(--clear);
-  background: rgba(57, 245, 181, 0.1);
-  font-size: 0.86rem;
+  background: #163031;
 }
-
-.caw-layout-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .caw-layout-grid {
-    grid-template-columns: var(--rail-w) 1fr;
-  }
-
-  .caw-rail {
-    position: sticky;
-    top: 4.6rem;
-  }
-}
-
-.caw-rail-card {
+.details-toggle-bar {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.caw-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-.caw-split-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-}
-
-@media (min-width: 760px) {
-  .caw-split-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* Mobile sticky summary bar */
-.caw-mobile-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 52px;
-  padding: 0.5rem 1rem;
-  background: rgba(6, 10, 14, 0.94);
-  backdrop-filter: blur(10px);
-  border: none;
-  border-top: 1px solid var(--beam);
-  text-align: left;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px dashed #355166;
+  background: #0b151f;
 }
-
-@media (min-width: 1024px) {
-  .caw-mobile-bar {
-    display: none;
-  }
+.details-toggle-bar div strong {
+  display: block;
+  font: 700 15px var(--font-ui);
 }
-
-.caw-mobile-meta {
-  font-size: 0.76rem;
+.details-toggle-bar div small {
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
 }
-
-.caw-mobile-meta strong {
+.details-section {
+  display: grid;
+  gap: 24px;
+}
+.venue-best-time-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(57, 245, 181, 0.35);
+  background: linear-gradient(125deg, rgba(16, 40, 38, 0.92), rgba(10, 22, 32, 0.96));
+}
+.vbt-copy {
+  display: grid;
+  gap: 4px;
+  max-width: 72ch;
+}
+.vbt-copy strong {
+  font: 800 clamp(17px, 2vw, 22px) / 1.15 var(--font-display);
   color: var(--text);
 }
-
-.caw-mobile-ug {
+.vbt-copy p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #cfe0ea;
+}
+.vbt-copy b {
   color: var(--beam);
-  font-size: 0.95rem;
-  flex-shrink: 0;
+}
+.vbt-apply-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+.setup {
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 112px;
+}
+.hero {
+  background: #101b25;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 52% 48%;
+  overflow: hidden;
+  border: 1px solid #304050;
+}
+.hero-copy {
+  padding: 24px 0 24px 30px;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+.hero-copy h1 {
+  font: italic 800 clamp(31px, 3.5vw, 52px) / 1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.hero-copy h1 b {
+  color: var(--beam);
+}
+.numbers {
+  display: flex;
+  gap: clamp(20px, 3vw, 60px);
+  align-items: start;
+  flex-wrap: wrap;
+}
+.numbers span {
+  font: 12px var(--font-mono);
+  color: #c5d4de;
+  display: block;
+}
+.numbers strong {
+  display: block;
+  font: 800 clamp(55px, 6vw, 94px) / 1.04 var(--font-display);
+  white-space: nowrap;
+}
+.numbers div + div strong {
+  color: var(--beam);
+}
+.numbers small {
+  font-size: 0.4em;
+}
+.numbers span:last-child {
+  margin-top: 5px;
+}
+.hero-copy .caw-mode-head h2 {
+  font-family: var(--font-ui);
+  text-transform: none;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.caw-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.caw-shell section,
+.caw-shell > div {
+  min-width: 0;
+}
+.caw-shell .co-panel {
+  border-radius: 12px;
+  clip-path: none;
+  padding: clamp(16px, 2.2vw, 30px);
+  background: #0f1b25;
+}
+.caw-shell .caw-brief h2 {
+  font: 600 clamp(18px, 2vw, 24px) / 1.3 var(--font-ui);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  margin: 8px 0;
+}
+.caw-brief .method-note {
+  color: #c2e3ed;
+  max-width: 85ch;
+}
+.replay-action {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.caw-shell :is(#drills, #evidence, #ticket) {
+  scroll-margin-top: 110px;
+}
+#evidence {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#evidence h2:after {
+  content: '';
+  height: 2px;
+  background: var(--beam);
+  width: 40px;
+  display: block;
+  margin-top: 9px;
+}
+#evidence .revealed:after {
+  animation: wipe 0.32s ease-out;
+}
+@keyframes wipe {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+}
+.shared-load {
+  max-width: 78rem;
+  margin: 40px auto;
+  padding: 18px;
+  animation: appear 0.17s 0.15s both;
+}
+.shared-load div {
+  height: clamp(240px, 45vh, 500px);
+  margin-top: 12px;
+  background: linear-gradient(112deg, #0e1923 32%, #233947 50%, #0e1923 68%);
+  background-size: 300% 100%;
+  border-block: 3px double #304254;
+  animation: sweep 1.5s linear infinite;
+}
+.shared-load div + div {
+  height: 174px;
+}
+@keyframes sweep {
+  to {
+    background-position: 150% 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 1050px) {
+  .hero {
+    grid-template-columns: 59% 41%;
+  }
+  .hero-copy {
+    padding: 20px 0 20px 20px;
+  }
+  .caw-shell {
+    padding: 14px;
+  }
+  .numbers {
+    gap: 20px;
+  }
+}
+@media (max-width: 767px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stadium {
+    grid-row: 1;
+  }
+  .hero-copy {
+    padding: 10px 14px 16px;
+    gap: 12px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(21px, 5.8vw, 34px);
+  }
+  .numbers {
+    gap: 6px 20px;
+  }
+  .numbers strong {
+    font-size: clamp(45px, 12vw, 62px);
+  }
+  .numbers span {
+    font-size: 11px;
+  }
+  .hero-copy .caw-mode-head h2 {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+  .hero-copy .caw-squash-switch {
+    width: 100%;
+  }
+  .caw-shell {
+    padding: 12px;
+    gap: 16px;
+  }
+  .caw-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .caw-shell .caw-plans {
+    gap: 7px;
+  }
+  .caw-plans > div {
+    padding: 9px;
+  }
+  .caw-plans strong {
+    font-size: 17px;
+  }
+}
+@media (max-width: 380px) {
+  .mast {
+    gap: 6px;
+  }
+  .mast .brand {
+    font-size: 19px;
+  }
+  .numbers {
+    gap: 14px;
+  }
+  .numbers span {
+    font-size: 10px;
+  }
+  .hero-copy {
+    padding-inline: 10px;
+  }
+}
+
+@supports (content-visibility: auto) {
+  .caw-shell > :is(#evidence, .caw-match, #ticket) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 560px;
+  }
+  .caw-shell > #evidence {
+    contain-intrinsic-block-size: auto 1300px;
+  }
 }

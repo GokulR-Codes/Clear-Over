@@ -17,6 +17,7 @@
     "dev:web": "npm run dev -w @cleanair/web",
     "dev:api": "npm run dev -w @cleanair/api",
     "deploy": "node scripts/deploy.mjs",
+    "test:browser": "playwright test --project=chromium --project=firefox --project=webkit",
     "smoke": "node scripts/smoke.mjs",
     "typecheck": "tsc --noEmit -p packages/contracts && tsc --noEmit -p packages/core && tsc --noEmit -p packages/forecast && tsc --noEmit -p apps/web && tsc --noEmit -p services/api && tsc --noEmit -p infra",
     "clean": "node scripts/clean.mjs",
@@ -26,5 +27,9 @@
     "dev": "node scripts/dev.mjs",
     "data:fires": "node scripts/data/fires.mjs"
   },
-  "description": "Compare Bengaluru cricket practice windows using monitored and forecast PM2.5."
+  "description": "Compare Bengaluru cricket practice windows using monitored and forecast PM2.5.",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
 }

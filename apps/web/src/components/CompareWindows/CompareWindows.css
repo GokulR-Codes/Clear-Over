@@ -1,88 +1,64 @@
-.caw-window-grid {
+.scoreboard .spread {
+  margin-bottom: 14px;
+}
+.scoreboard .spread span,
+.scores span {
+  font: 500 13px var(--font-mono);
+  color: #b5cad4;
+}
+.scores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.65rem;
-  margin-top: 0.85rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
-
-.caw-window-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  min-height: 112px;
-  padding: 0.85rem;
+.scores button {
+  display: grid;
+  gap: 3px;
   text-align: left;
-  background: var(--ink-deep);
-  border: 1px solid var(--line);
-  clip-path: var(--clip-card);
-  transition: transform 180ms var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  will-change: transform;
+  background: linear-gradient(120deg, #152430, #0b161f);
+  padding: 16px 20px;
+  border: 1px solid #36505f;
+  border-radius: 9px;
+  position: relative;
 }
-
-.caw-window-card.tier-clear { border-top: 3px solid var(--clear); }
-.caw-window-card.tier-beam { border-top: 3px solid var(--beam); }
-.caw-window-card.tier-haze { border-top: 3px solid var(--haze); }
-.caw-window-card.tier-smog { border-top: 3px solid var(--smog); }
-
-.caw-window-card[aria-pressed='true'] {
+.scores button:hover:not(:disabled) {
+  border-color: #f4f7f2;
+}
+.scores button[aria-pressed='true'] {
   border-color: var(--beam);
-  box-shadow: inset 0 0 18px rgba(200, 255, 61, 0.12);
+  box-shadow: inset 3px 0 var(--beam);
+  background: linear-gradient(115deg, #243523, #132227);
 }
-
-.caw-window-top {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.35rem;
+.scores strong {
+  font: 800 clamp(32px, 3.6vw, 52px) / 1.1 var(--font-display);
 }
-
-.caw-window-label {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  letter-spacing: 0.03em;
+.scores small {
+  font-size: 0.52em;
 }
-
-.caw-window-pm {
-  font-size: 0.72rem;
-  color: var(--muted);
+.scores b {
+  min-height: 18px;
+  font: 700 12px var(--font-mono);
+  color: var(--beam);
+  text-transform: uppercase;
 }
-
-.caw-window-total {
-  font-family: var(--font-display);
-  font-size: 2.15rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.scores button:disabled {
+  opacity: 0.58;
 }
-
-.caw-window-total span {
-  font-family: var(--font-mono);
-  font-size: 0.45em;
-  color: var(--muted);
+.scores button:disabled strong {
+  font-size: 22px;
 }
-
-.caw-lowest-ribbon {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 0.2rem 0.45rem;
-  background: rgba(57, 245, 181, 0.16);
-  color: var(--clear);
-  border-radius: 3px;
-}
-
-.caw-vs-lowest {
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-
-.caw-compare-summary {
-  margin-top: 0.85rem;
-  font-size: 0.88rem;
-  color: var(--text);
+@media (max-width: 850px) {
+  .scores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scores button {
+    padding: 10px 12px;
+  }
+  .scores b,
+  .scores span {
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
+  .scoreboard .spread span {
+    font-size: 12px;
+  }
 }

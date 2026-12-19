@@ -1,4 +1,4 @@
-import { ACTIVITIES, DEFAULT_ORDER, DEFAULT_START_MINUTE, type Plan } from '@cleanair/contracts';
+import { ACTIVITIES, DEFAULT_ORDER, DEFAULT_START_MINUTE, type Plan } from '@cleanair/contracts/constants';
 import { EngineError } from './errors';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 

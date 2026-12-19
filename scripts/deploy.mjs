@@ -62,8 +62,8 @@ function deploy() {
   });
   const context = process.argv.slice(2);
   for (let i = 0; i < context.length; i += 2) {
-    if (context[i] !== '-c' || !/^(bedrockModelId|alertEmail)=.+$/.test(context[i + 1] ?? '')) {
-      throw new Error('Use npm run deploy -- -c bedrockModelId=MODEL_ID -c alertEmail=EMAIL');
+    if (context[i] !== '-c' || !/^(bedrockModelId|alertEmail|protectData)=.+$/.test(context[i + 1] ?? '')) {
+      throw new Error('Use npm run deploy -- -c bedrockModelId=MODEL_ID -c alertEmail=EMAIL -c protectData=true');
     }
   }
   build();

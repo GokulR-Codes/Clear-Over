@@ -18,12 +18,22 @@ interface Hourly {
   hourly: Record<string, number[]> & { time: string[] };
 }
 
+export interface GeoPoint {
+  id: string;
+  lat: number;
+  lon: number;
+}
+
 // Multi-coordinate requests keep the request budget constant as venues are added.
-export async function fetchForecast(request = fetch, start = istDate()): Promise<Day[]> {
+export async function fetchLocationsForecast(
+  locations: readonly GeoPoint[],
+  request = fetch,
+  start = istDate(),
+): Promise<Day[]> {
   async function read(base: string, fields: string[], extra: Record<string, string> = {}): Promise<Hourly[]> {
     const params = new URLSearchParams({
-      latitude: grounds.map((g) => g.lat).join(','),
-      longitude: grounds.map((g) => g.lon).join(','),
+      latitude: locations.map((g) => g.lat).join(','),
+      longitude: locations.map((g) => g.lon).join(','),
       timezone: 'Asia/Kolkata',
       start_date: start,
       end_date: nextDate(nextDate(nextDate(start))),
@@ -34,7 +44,7 @@ export async function fetchForecast(request = fetch, start = istDate()): Promise
     if (!res.ok) throw Error('Open-Meteo returned ' + res.status);
     const data = (await res.json()) as Hourly[] | Hourly;
     const list = Array.isArray(data) ? data : [data];
-    if (list.length !== grounds.length || list.some((d) => d.utc_offset_seconds !== 19800))
+    if (list.length !== locations.length || list.some((d) => d.utc_offset_seconds !== 19800))
       throw Error('Grid mismatch');
     return list;
   }
@@ -45,7 +55,7 @@ export async function fetchForecast(request = fetch, start = istDate()): Promise
   const fetchedAt = new Date().toISOString();
   return [start, nextDate(start), nextDate(nextDate(start))].map((date, d) => {
     const day: Day = { date, kind: 'forecast', fetchedAt, sites: {} };
-    grounds.forEach(({ id, lat, lon }, i) => {
+    locations.forEach(({ id, lat, lon }, i) => {
       const a = air[i]!,
         w = weather[i]!;
       if (
@@ -70,4 +80,8 @@ export async function fetchForecast(request = fetch, start = istDate()): Promise
     });
     return day;
   });
+}
+
+export async function fetchForecast(request = fetch, start = istDate()): Promise<Day[]> {
+  return fetchLocationsForecast(grounds, request, start);
 }

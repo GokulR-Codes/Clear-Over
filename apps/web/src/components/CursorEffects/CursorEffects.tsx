@@ -1,59 +1,64 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { finePointer } from '../../lib/motion';
 import './CursorEffects.css';
 
-interface Ripple {
-  id: number;
-  x: number;
-  y: number;
-}
-
 export function CursorEffects() {
-  const [dot, setDot] = useState<{ x: number; y: number; visible: boolean }>({ x: -100, y: -100, visible: false });
-  const [ripples, setRipples] = useState<Ripple[]>([]);
-
+  const ring = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const fine = window.matchMedia?.('(pointer: fine)').matches;
-    if (reduced || !fine) return;
-
-    let seq = 0;
-    const onMove = (e: PointerEvent) => {
-      setDot({ x: e.clientX, y: e.clientY, visible: true });
+    let frame = 0;
+    let active: HTMLElement | null = null;
+    const clear = () => {
+      cancelAnimationFrame(frame);
+      if (ring.current) ring.current.hidden = true;
+      if (active) active.style.translate = '';
+      active = null;
     };
-    const onLeave = () => setDot((prev) => ({ ...prev, visible: false }));
-    const onDown = (e: PointerEvent) => {
-      const id = ++seq;
-      setRipples((prev) => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY }]);
-      window.setTimeout(() => {
-        setRipples((prev) => prev.filter((r) => r.id !== id));
-      }, 420);
-    };
-
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerleave', onLeave);
-    window.addEventListener('pointerdown', onDown, { passive: true });
+    function move(e: PointerEvent) {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const target = e.target;
+        if (!finePointer() || e.pointerType !== 'mouse' || e.buttons || !(target instanceof Element))
+          return clear();
+        const button = target.closest<HTMLElement>('.magnetic:enabled:not(:focus-visible)');
+        const face = button?.querySelector<HTMLElement>('span') ?? null;
+        if (active !== face) clear();
+        if (button && face) {
+          const rect = button.getBoundingClientRect();
+          active = face;
+          face.style.translate =
+            ((e.clientX - rect.left) / rect.width - 0.5) * 9 +
+            'px ' +
+            ((e.clientY - rect.top) / rect.height - 0.5) * 9 +
+            'px';
+        }
+        const cursor = ring.current!;
+        cursor.hidden = !target.closest('.rail,.presets button:enabled');
+        if (!cursor.hidden) cursor.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+      });
+    }
+    function press(e: MouseEvent) {
+      if (!finePointer() || !(e.target instanceof Element)) return;
+      const target = e.target.closest('button:enabled');
+      target?.animate?.(
+        [{ scale: '1' }, { scale: '.98', boxShadow: 'inset 0 -3px #91c3c3' }, { scale: '1' }],
+        210,
+      );
+    }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerdown', clear);
+    document.addEventListener('pointerleave', clear);
+    document.addEventListener('click', press);
+    window.addEventListener('blur', clear);
+    window.addEventListener('scroll', clear);
     return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('pointerdown', onDown);
+      clear();
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerdown', clear);
+      document.removeEventListener('pointerleave', clear);
+      document.removeEventListener('click', press);
+      window.removeEventListener('blur', clear);
+      window.removeEventListener('scroll', clear);
     };
   }, []);
-
-  return (
-    <div className="co-cursor-layer" aria-hidden="true">
-      {dot.visible && (
-        <span
-          className="co-cursor-dot"
-          style={{ transform: `translate(${dot.x - 5}px, ${dot.y - 5}px)` }}
-        />
-      )}
-      {ripples.map((r) => (
-        <span
-          key={r.id}
-          className="co-click-ripple"
-          style={{ left: `${r.x}px`, top: `${r.y}px` }}
-        />
-      ))}
-    </div>
-  );
+  return <div className="seam-cursor" ref={ring} hidden aria-hidden="true" />;
 }

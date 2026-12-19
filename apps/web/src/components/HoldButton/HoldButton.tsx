@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '../../lib/motion';
 import './HoldButton.css';
 
 interface HoldButtonProps {
@@ -26,11 +27,11 @@ export function HoldButton({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  const alternative = useRef(false);
+  const hintTimer = useRef<number>();
   const startRef = useRef<number>(0);
 
-  const reduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduced = useReducedMotion();
 
   const stop = () => {
     if (timerRef.current !== null) {
@@ -40,13 +41,30 @@ export function HoldButton({
     setProgress(0);
   };
 
-  useEffect(() => stop, []);
+  useEffect(() => {
+    const cancel = () => {
+      stop();
+      setConfirmOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancel();
+    };
+    window.addEventListener('blur', cancel);
+    window.addEventListener('keydown', escape);
+    return () => {
+      stop();
+      clearTimeout(hintTimer.current);
+      window.removeEventListener('blur', cancel);
+      window.removeEventListener('keydown', escape);
+    };
+  }, []);
 
   const begin = () => {
     if (disabled) return;
     if (alreadyDefault) {
       setHint('Already at defaults');
-      window.setTimeout(() => setHint(null), 1600);
+      clearTimeout(hintTimer.current);
+      hintTimer.current = window.setTimeout(() => setHint(null), 1600);
       return;
     }
     if (reduced) {
@@ -72,13 +90,14 @@ export function HoldButton({
         <span>{label}?</span>
         <button
           type="button"
+          autoFocus
           className="co-btn-primary"
           onClick={() => {
             setConfirmOpen(false);
             onConfirm();
           }}
         >
-          Yes
+          Confirm
         </button>
         <button type="button" className="co-btn-secondary" onClick={() => setConfirmOpen(false)}>
           Cancel
@@ -95,19 +114,20 @@ export function HoldButton({
         data-testid={testId}
         data-slot={slot}
         className="co-hold-btn"
-        onPointerDown={begin}
+        onPointerDown={(e) => {
+          alternative.current = e.pointerType !== 'mouse';
+          if (e.pointerType === 'mouse' && e.button === 0 && !reduced) begin();
+        }}
+        onBlur={stop}
+        onClick={(e) => {
+          if (e.detail === 0 || reduced || alternative.current) {
+            if (alreadyDefault) begin();
+            else setConfirmOpen(true);
+          }
+        }}
         onPointerUp={stop}
         onPointerLeave={stop}
         onPointerCancel={stop}
-        onKeyDown={(e) => {
-          if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
-            e.preventDefault();
-            begin();
-          }
-        }}
-        onKeyUp={(e) => {
-          if (e.key === ' ' || e.key === 'Enter') stop();
-        }}
       >
         <span className="co-hold-fill" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
         <span className="co-hold-content">

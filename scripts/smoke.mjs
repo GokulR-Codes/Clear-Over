@@ -24,6 +24,15 @@ const plan = {
   order: ['warmup', 'running', 'batting', 'fielding'],
   minutes: { warmup: 15, running: 30, batting: 45, fielding: 30 },
 };
+assert.equal(venues.length, 3);
+const defaultInput = { plan: { ...plan, date: '2026-11-21', startMinute: 840 }, mode: 'quick' };
+assert.equal((await request('/simulate', defaultInput)).totalUg, 340.3);
+const latest = await request('/simulate', {
+  ...defaultInput,
+  plan: { ...defaultInput.plan, startMinute: 1320 },
+});
+assert.equal(latest.endMinute, 1440);
+await request('/simulate', { ...defaultInput, plan: { ...defaultInput.plan, startMinute: 1325 } }, 400);
 const input = { plan, mode: 'hourly' };
 const forecasts = await request('/forecasts');
 assert.equal(forecasts.length, 3);
