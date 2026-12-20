@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { DeliveryAnimation } from './DeliveryAnimation';
-import type { AudioController } from './AudioController';
 
 function stubConnection(override?: { saveData?: boolean; effectiveType?: string; downlink?: number; rtt?: number }) {
   Object.defineProperty(navigator, 'connection', {
@@ -11,9 +10,9 @@ function stubConnection(override?: { saveData?: boolean; effectiveType?: string;
   });
 }
 
-function Harness({ audio, finish }: { audio: AudioController; finish: (failed?: boolean) => void }) {
+function Harness({ finish }: { finish: (failed?: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null);
-  return <DeliveryAnimation video={video} audio={audio} finish={finish} />;
+  return <DeliveryAnimation video={video} finish={finish} />;
 }
 
 afterEach(() => {
@@ -25,7 +24,7 @@ afterEach(() => {
 });
 
 describe('DeliveryAnimation', () => {
-  it('starts playback, syncs audio on playing, and finishes cleanly on ended', () => {
+  it('starts playback, starts muted, and finishes cleanly on ended', () => {
     vi.useFakeTimers();
     const rafCallbacks = new Map<number, FrameRequestCallback>();
     let rafId = 0;
@@ -39,25 +38,22 @@ describe('DeliveryAnimation', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
 
-    const audio = { sync: vi.fn() } as unknown as AudioController;
     const finish = vi.fn();
 
-    const { container } = render(<Harness audio={audio} finish={finish} />);
+    const { container } = render(<Harness finish={finish} />);
     const videoEl = container.querySelector('video')!;
+    expect(videoEl.muted).toBe(true);
     let time = 4.3;
     Object.defineProperty(videoEl, 'currentTime', { get: () => time, configurable: true });
     expect(videoEl.getAttribute('src')).toMatch(/\/video\/delivery-(desktop|portrait)\.mp4/);
 
     fireEvent(videoEl, new Event('playing'));
-    expect(audio.sync).toHaveBeenCalledWith(4.3);
     expect(rafCallbacks.size).toBe(1);
 
     const tick = [...rafCallbacks.values()][0]!;
     tick(16);
     expect(container.querySelector<HTMLElement>('.delivery-film')?.style.opacity).not.toBe('');
 
-    fireEvent(videoEl, new Event('waiting'));
-    expect(audio.sync).toHaveBeenLastCalledWith(-1);
 
     time = 4.6;
     fireEvent(videoEl, new Event('ended'));
@@ -71,9 +67,8 @@ describe('DeliveryAnimation', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('autoplay blocked'));
 
-    const audio = { sync: vi.fn() } as unknown as AudioController;
     const finishRejected = vi.fn();
-    render(<Harness audio={audio} finish={finishRejected} />);
+    render(<Harness finish={finishRejected} />);
     await act(async () => {
       await Promise.resolve();
     });
@@ -82,7 +77,7 @@ describe('DeliveryAnimation', () => {
     cleanup();
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     const finishTimer = vi.fn();
-    render(<Harness audio={audio} finish={finishTimer} />);
+    render(<Harness finish={finishTimer} />);
     vi.advanceTimersByTime(2000);
     expect(finishTimer).toHaveBeenCalledWith(true);
   });
@@ -92,10 +87,9 @@ describe('DeliveryAnimation', () => {
     const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
-    const audio = { sync: vi.fn() } as unknown as AudioController;
     const finish = vi.fn();
 
-    render(<Harness audio={audio} finish={finish} />);
+    render(<Harness finish={finish} />);
     expect(finish).toHaveBeenCalledWith(true);
     expect(playSpy).not.toHaveBeenCalled();
   });
@@ -110,7 +104,7 @@ describe('DeliveryAnimation', () => {
     const finish = vi.fn();
 
     const { container, unmount } = render(
-      <Harness audio={{ sync: vi.fn() } as unknown as AudioController} finish={finish} />,
+      <Harness finish={finish} />,
     );
     const videoEl = container.querySelector('video')!;
     const removeSpy = vi.spyOn(videoEl, 'removeEventListener');

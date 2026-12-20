@@ -1,5 +1,5 @@
 import type { Ground, SimulationResult } from '@cleanair/contracts';
-import { formatUg, istClock } from './format';
+import { formatDateHeader, formatUg, istClock } from './format';
 
 let fontsLoadedOnce = false;
 
@@ -29,13 +29,14 @@ export async function ticketFonts() {
   }
 }
 
-export function ticketText(ground: Ground, sim: SimulationResult) {
+export function ticketText(ground: Pick<Ground, 'name'>, sim: SimulationResult) {
   const e = sim.evidence;
   return {
     number: formatUg(sim.totalUg) + ' µg',
     ground: ground.name,
-    date: sim.plan.date + '  /  ' + istClock(sim.startMinute) + ' IST',
-    session: sim.totalMinutes + ' min  ·  ' + (sim.mode === 'quick' ? 'Quick' : 'Hour by hour'),
+    date: formatDateHeader(sim.plan.date).fullLabel,
+    time: istClock(sim.startMinute) + ' IST',
+    session: sim.totalMinutes + ' min of practice',
     source: e.source,
     station: e.stationName
       ? e.stationName + ' · ' + e.stationDistanceKm + ' km from the ground'
@@ -73,8 +74,8 @@ export function drawTicket(canvas: HTMLCanvasElement, text: ReturnType<typeof ti
   print('ESTIMATED PM2.5 INHALED', 50, 177, 790, '700 27px ' + mono);
   print(text.number, 44, 323, 792, '800 155px ' + display);
   print(text.ground, 50, 403, 785, '600 48px ' + ui);
-  print(text.date.slice(0, 10), 915, 223, 253, '700 34px ' + mono);
-  print(text.date.slice(-9), 915, 285, 253, '800 54px ' + display);
+  print(text.date, 915, 223, 253, '700 34px ' + mono);
+  print(text.time, 915, 285, 253, '800 54px ' + display);
   print(text.session, 915, 358, 253, '600 29px ' + ui);
   ctx.strokeStyle = ink;
   ctx.lineWidth = 2;

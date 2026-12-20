@@ -1,6 +1,5 @@
-import { memo, useContext, useEffect, useState } from 'react';
-import { CricketBallIcon, SoundIcon } from '../Icons/Icons';
-import { SoundControl } from '../OpeningSequence/OpeningSequence';
+import { memo, useEffect, useState } from 'react';
+import { CricketBallIcon } from '../Icons/Icons';
 import './Header.css';
 
 interface HeaderProps {
@@ -11,7 +10,7 @@ interface HeaderProps {
   ground: string;
   date: string;
   time: string;
-  mass: string;
+  mass: string | null;
 }
 export const Header = memo(function Header({
   onReset,
@@ -24,7 +23,6 @@ export const Header = memo(function Header({
   mass,
 }: HeaderProps) {
   const [compact, setCompact] = useState(false);
-  const { soundEnabled, soundStatus, toggleSound } = useContext(SoundControl);
   useEffect(() => {
     const update = () => setCompact(window.scrollY > 210);
     update();
@@ -39,13 +37,13 @@ export const Header = memo(function Header({
         </a>
         <nav aria-label="Planner">
           <a href="#setup-rail">Plan</a>
-          <a href="#drills" onClick={onOpenDetails}>
+          <a href="#drills">
             Drills
           </a>
           <a href="#evidence" onClick={onOpenDetails}>
             Evidence
           </a>
-          <a href="#ticket" onClick={onOpenDetails}>
+          <a href="#ticket">
             Share
           </a>
         </nav>
@@ -53,22 +51,10 @@ export const Header = memo(function Header({
           <span>
             {ground} · {date}
           </span>
-          <strong data-summary-clock>{time} IST</strong> <b>{mass} µg</b>
+          <strong data-summary-clock>{time} IST</strong> {mass !== null && <b>{mass} µg</b>}
           <a href="#setup-rail">Jump to setup</a>
         </div>
         <div className="mast-actions">
-          <button
-            type="button"
-            className="sound-toggle"
-            data-slot="sound-toggle"
-            data-sound={soundEnabled ? 'on' : 'off'}
-            aria-pressed={soundEnabled}
-            title="Sound is required for Clear Over. Click to test audio."
-            onClick={toggleSound}
-          >
-            <SoundIcon on={soundEnabled} size={16} />
-            <span className="sound-label">Sound ON</span>
-          </button>
           <button type="button" onClick={onOpenGuide}>
             Help
           </button>
@@ -77,14 +63,9 @@ export const Header = memo(function Header({
           </button>
         </div>
       </div>
-      {soundStatus && (
-        <span className="co-sr-only" role="status">
-          {soundStatus}
-        </span>
-      )}
       {offline && (
         <span className="offline" role="status">
-          Offline · saved data
+          Offline
         </span>
       )}
     </header>

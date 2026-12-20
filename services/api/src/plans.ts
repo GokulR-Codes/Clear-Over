@@ -3,6 +3,9 @@ import type { SavedPlan, SavePlanRequest } from '@cleanair/contracts';
 import { simulate } from './engine';
 import { RequestError } from './errors';
 import { seriesFor, type Day } from '@cleanair/forecast';
+import { INDIA_CITIES } from '@cleanair/contracts/india';
+import { getCityForecasts } from './india-service';
+import { dateSchema } from './validation';
 import { getDay } from './evidence-service';
 import { store } from './store';
 import { epochSeconds, nowIST } from './time';
@@ -25,7 +28,13 @@ export async function savePlan(
   generate = planId,
   expected?: string,
 ): Promise<SavedPlan & { day: Day }> {
-  const day = await getDay(plan.date);
+  dateSchema.parse(plan.date);
+  const city = INDIA_CITIES.find((candidate) => candidate.venues.some((venue) => venue.id === plan.groundId));
+  if (!city) throw new RequestError('NOT_FOUND', 'Ground not found.');
+  const day = city.id === 'bengaluru'
+    ? await getDay(plan.date)
+    : (await getCityForecasts(city.id, expected)).days.find((candidate) => candidate.date === plan.date);
+  if (!day) throw new RequestError('NOT_FOUND', 'No complete data for this date.');
   if (expected && day.fetchedAt !== expected)
     throw new RequestError('VALIDATION', 'Data updated. Reload before saving.');
   const series = seriesFor(plan.groundId, day);

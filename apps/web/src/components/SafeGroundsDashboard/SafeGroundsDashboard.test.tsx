@@ -36,8 +36,8 @@ function makeSeries(groundId: string, pm25: number): ConcentrationSeries {
   };
 }
 
-describe('SafeGroundsDashboard calculation brief & replay fallback', () => {
-  it('renders plain-English why-ground summary, atmospheric inputs, drill formula, and comparison bars', () => {
+describe('Ground comparison and opening fallback', () => {
+  it('shows a numerical reason and comparison bars when the selected ground ranks first', () => {
     const city = INDIA_CITIES.find((c) => c.id === 'bengaluru')!;
     const basePlan = scalePlanToDuration(defaultPlan("st-johns", '2026-12-19'), 120);
     const { ranked, safeCount, current } = evaluateCityVenues(
@@ -75,13 +75,9 @@ describe('SafeGroundsDashboard calculation brief & replay fallback', () => {
           captainName="Virat"
           city={city}
           date="2026-12-19"
-          sourceLabel="Bengaluru Ground Comparison"
           loadingCity={false}
           cityError={null}
-          availableDates={[
-            { date: '2026-12-19', kind: 'forecast' },
-            { date: '2026-12-20', kind: 'forecast' },
-          ]}
+          availableDates={['2026-12-19', '2026-12-20']}
           startMinute={360}
           durationMinutes={120}
           activePoints={makeSeries('st-johns', 28).points}
@@ -100,32 +96,20 @@ describe('SafeGroundsDashboard calculation brief & replay fallback', () => {
           onOpenClockPicker={() => {}}
           onEditProfile={() => {}}
           onRetryCity={() => {}}
-          onSwitchToBengaluru={() => {}}
         />
       </LightingProvider>,
     );
 
-    const brief = screen.getByLabelText('Why this ground and how metrics are calculated');
-    expect(brief.textContent).toContain("How St. John's Grounds compares right now");
-    expect(document.querySelector('[aria-label="Second ground"]')).toBeTruthy();
-    expect(document.querySelector('.sgd-badge.is-prescribed')).toBeNull();
-    expect(brief.textContent).toContain('less pollution entering your lungs');
-    expect(brief.textContent).toContain('980 m');
-    expect(brief.textContent).toContain('16 km/h');
-    expect(brief.textContent).toContain('58%');
-    expect(brief.textContent).toContain('20 L/min');
-    expect(brief.textContent).toContain('65 L/min');
-    expect(brief.textContent).toContain('÷ 750 µg =');
-    expect(screen.queryByRole('button', { name: 'Replay intro' })).toBeNull();
+    const brief = screen.getByRole('article', { name: "Why keep St. John's Grounds?" });
+    expect(brief.textContent).toContain('Average PM2.5 is 28 versus 52 µg/m³.');
+    expect(brief.querySelectorAll('.sgd-bar-row')).toHaveLength(2);
+    expect(screen.queryByText('★ Preferred')).toBeNull();
 
-    // Date & prediction window shows Saturday, 19 Dec 2026, allows 2 available dates, blacks out remaining 3
-    const datePanel = document.querySelector('[data-slot="date-selection-panel"]')!;
+    const datePanel = screen.getByRole('region', { name: 'Practice dates' });
     expect(datePanel.textContent).toContain('19 Dec 2026');
-    const activeCards = document.querySelectorAll('[data-date-card][data-blackout="false"]');
-    const blackedCards = document.querySelectorAll('[data-date-card][data-blackout="true"]');
-    expect(activeCards).toHaveLength(2);
-    expect(blackedCards).toHaveLength(3);
-    expect((blackedCards[0] as HTMLButtonElement).disabled).toBe(true);
+    expect(datePanel.textContent).not.toMatch(/predict|forecast|recorded|blacked out/i);
+    expect(datePanel.querySelectorAll('button')).toHaveLength(2);
+    expect(datePanel.querySelector('[data-date-card="2026-12-19"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByTestId('lineup-slot')).toBeTruthy();
   });
 

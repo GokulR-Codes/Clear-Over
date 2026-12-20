@@ -12,7 +12,7 @@ import {
   type Plan,
 } from '@cleanair/contracts/constants';
 import { defaultPlan, validatePlan } from '../lib/engineAdapter';
-import { grounds, latestRecorded, snapshots, seriesFor, type Day } from '@cleanair/forecast';
+import { grounds, istDate, latestRecorded, snapshots, seriesFor, type Day } from '@cleanair/forecast';
 
 export interface AppState {
   grounds: Ground[];
@@ -52,14 +52,21 @@ function snapStep(value: number): number {
   return Math.round(clamped / STEP_MIN) * STEP_MIN;
 }
 
-export function createInitialState(date = latestRecorded): AppState {
+function nextPracticeDate(days: Record<string, Day>, today = istDate()) {
+  return Object.values(days)
+    .filter((day) => day.kind === 'forecast' && day.date >= today)
+    .map((day) => day.date)
+    .sort()[0];
+}
+
+export function createInitialState(date = nextPracticeDate(snapshots) ?? latestRecorded): AppState {
   const groundId = grounds[0]!.id;
   return {
     grounds,
     days: snapshots,
     pinned: null,
     plan: defaultPlan(groundId, date),
-    mode: 'quick',
+    mode: 'hourly',
     series: seriesFor(groundId, snapshots[date]!),
     alerts: [],
     offline: false,
@@ -152,14 +159,18 @@ function reducePlan(state: AppState, action: AppAction): AppState {
         if (days[day.date] && Date.parse(days[day.date]!.fetchedAt) > Date.parse(day.fetchedAt)) continue;
         days[day.date] = day;
       }
-      const current = days[state.plan.date]!;
+      if (state.pinned) return { ...state, days };
+      const today = istDate();
+      const date = (state.plan.date < today || state.plan.date === nextPracticeDate(state.days, today))
+        ? nextPracticeDate(days, today) ?? state.plan.date
+        : state.plan.date;
+      const current = days[date]!;
       return {
         ...state,
         days,
-        series:
-          state.pinned || current === state.days[state.plan.date]
-            ? state.series
-            : seriesFor(state.plan.groundId, current),
+        plan: date === state.plan.date ? state.plan : { ...state.plan, date },
+        alerts: date === state.plan.date ? state.alerts : [],
+        series: current === state.days[state.plan.date] ? state.series : seriesFor(state.plan.groundId, current),
       };
     }
     case 'SET_ALERTS':
@@ -170,8 +181,11 @@ function reducePlan(state: AppState, action: AppAction): AppState {
       return { ...state, sharedNotice: action.message };
     case 'CLEAR_LIMIT_MESSAGE':
       return { ...state, limitMessage: null };
-    case 'RESET':
-      return { ...createInitialState(), offline: state.offline, days: state.days };
+    case 'RESET': {
+      const plan = defaultPlan(grounds[0]!.id, nextPracticeDate(state.days) ?? latestRecorded);
+      return { ...createInitialState(), offline: state.offline, days: state.days, plan,
+        series: seriesFor(plan.groundId, state.days[plan.date]!) };
+    }
   }
 }
 
@@ -250,7 +264,9 @@ function restoreLocal() {
     ) {
       state.days = { ...state.days, [plan.date]: forecast };
     }
-    return { ...state, plan, mode, series: seriesFor(plan.groundId, state.days[plan.date]!) };
+    const date = nextPracticeDate(state.days) ?? state.plan.date;
+    const currentPlan = { ...plan, date };
+    return { ...state, plan: currentPlan, series: seriesFor(plan.groundId, state.days[date]!) };
   } catch {
     return state;
   }

@@ -317,6 +317,25 @@ describe('brief', () => {
     vi.useRealTimers();
   });
 
+  it('saves and reopens the selected non-Bengaluru ground with its exact snapshot', async () => {
+    const source = Object.values(snapshots).find((day) => day.kind === 'forecast')!;
+    const fetchedAt = new Date(Date.now() - 20 * 60_000).toISOString();
+    const day = { ...source, fetchedAt, sites: { 'del-palam': source.sites[groundId]! } };
+    const key = { PK: 'CITY#new-delhi', SK: 'FORECAST' };
+    await store.put({ ...key, days: [day], version: Date.parse(fetchedAt) });
+    try {
+      const plan = { ...defaultPlan('del-palam', day.date), startMinute: 375 };
+      const saved = await call('/plans?fetchedAt=' + encodeURIComponent(fetchedAt), { plan, mode: 'hourly' });
+      expect(saved.statusCode).toBe(201);
+      const reopened = await call('/plans/' + saved.data.id);
+      expect(reopened.data.plan).toEqual(plan);
+      expect(reopened.data.day).toEqual(day);
+      expect(reopened.data.totalUgAtSave).toBe(simulate(plan, seriesFor(plan.groundId, day), 'hourly').totalUg);
+    } finally {
+      await store.delete(key.PK, key.SK);
+    }
+  });
+
   it('serves the pan-India city/UT list and validates /api/v1/india/forecasts requests', async () => {
     const cities = await call('/india/cities');
     expect(cities.statusCode).toBe(200);

@@ -27,7 +27,7 @@ import { optimize } from '../../lib/engineAdapter';
 import { formatUg, istClock } from '../../lib/format';
 import { moveItem } from '../../lib/reorder';
 import { useReducedMotion } from '../../lib/motion';
-import { ActivityIcon } from '../Icons/Icons';
+import { ActivityIcon, PinIcon } from '../Icons/Icons';
 import { HoldButton } from '../HoldButton/HoldButton';
 import './ScheduleStudio.css';
 
@@ -103,7 +103,7 @@ function Drill({
           } else listeners?.onKeyDown?.(e);
         }}
       >
-        {fixed ? 'Pin' : '⠿'}
+        <span aria-hidden="true">{fixed ? <PinIcon size={16} /> : '⠿'}</span>
       </button>
       <strong>
         <ActivityIcon id={id} size={21} /> {name}
@@ -132,18 +132,20 @@ function Drill({
         <button
           aria-label={'Move ' + name + ' earlier'}
           data-testid={'move-earlier-' + id}
+          title={'Move ' + name + ' earlier'}
           disabled={index <= (lock ? 1 : 0)}
           onClick={() => move(index, index - 1)}
         >
-          ↑ Earlier
+          <span aria-hidden="true">↑</span>
         </button>
         <button
           aria-label={'Move ' + name + ' later'}
           data-testid={'move-later-' + id}
+          title={'Move ' + name + ' later'}
           disabled={fixed || index === 3}
           onClick={() => move(index, index + 1)}
         >
-          ↓ Later
+          <span aria-hidden="true">↓</span>
         </button>
       </div>
     </div>
@@ -198,9 +200,6 @@ export const ScheduleStudio = memo(function ScheduleStudio({
     <section id="drills" className="co-panel lineup" aria-labelledby="lineup-title">
       <div className="spread">
         <div>
-          <span className="co-eyebrow">
-            Drill contributions · {simulation.mode === 'quick' ? 'Quick' : 'Hourly'}
-          </span>
           <h2 id="lineup-title">Training lineup</h2>
         </div>
         <strong className="co-mono" data-testid="editor-total-minutes">
@@ -223,7 +222,7 @@ export const ScheduleStudio = memo(function ScheduleStudio({
           />{' '}
           Keep warm-up first
         </label>
-        <small>Drag the handle, use Alt + ↑ / ↓ or choose Earlier or Later.</small>
+        <small>Drag to reorder or use the arrow buttons.</small>
       </div>
       <DndContext
         sensors={sensors}
@@ -286,7 +285,7 @@ export const ScheduleStudio = memo(function ScheduleStudio({
           }}
         />
       </div>
-      <small>Optimization always uses hourly estimates and keeps every drill’s minutes.</small>
+      <small>Optimization keeps every drill’s minutes.</small>
       {result && (
         <div className="proposal" role="status">
           <p>

@@ -312,8 +312,8 @@ export function buildVenueAlert(
     if (bestHour !== basePlan.startMinute && hourPct >= 10) {
       return {
         kind: 'shift-time',
-        headline: `Peak dust window across ${cityName} at ${time} IST`,
-        comment: `Rough timing, ${cap} — every ground in ${cityName} shares roughly the same air at ${time} IST, and it isn't pretty. Try ${formatClock(bestHour)} IST instead (${hourPct}% cleaner) or trim your play time.`,
+        headline: `High exposure at ${current.name} at ${time} IST`,
+        comment: `Rough timing, ${cap} — this slot in ${cityName} is a rough one. Try ${formatClock(bestHour)} IST at the same ground for an estimated ${hourPct}% lower dose, or trim your play time.`,
         currentName: current.name,
         bestStartMinute: bestHour,
         deltaPct: hourPct,

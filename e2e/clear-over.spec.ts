@@ -1,22 +1,21 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect } from './planner-fixture';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 
 const rail = (page: Page) => page.locator('#start-time-range');
 const click = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click();
 const activate = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).press('Enter');
-const mass = (p: Page) => p.getByTestId('kpi-total-ug');
+const mass = (p: Page) => p.locator('#ticket canvas');
 async function enter(p: Page) {
   await p.addInitScript(() => localStorage.setItem('co_intro_seen_v1', '1'));
   await p.goto('/');
-  await expect(mass(p)).toContainText('340.3');
+  await expect(mass(p)).toHaveAttribute('aria-label', /14:00 IST/);
 }
-test('first visit, opt in, Escape, return, Help replay and skip', async ({ page }) => {
+test('silent first visit, Escape, and replay from Help', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Skip intro' })).toBeVisible();
   await expect(page.locator('.co-intro video')).toHaveJSProperty('muted', true);
   await expect(page.locator('[inert]')).toHaveCount(1);
-  await click(page, 'Enable sound');
   await page.keyboard.press('Escape');
   await expect(rail(page)).toBeFocused();
   expect(await page.evaluate(() => sessionStorage.getItem('co_intro_seen_v1'))).toBe('1');
@@ -24,30 +23,25 @@ test('first visit, opt in, Escape, return, Help replay and skip', async ({ page 
   await expect(rail(page)).toBeVisible();
   await expect(page.locator('.co-intro')).toHaveCount(0);
   await click(page, 'Help');
-  await click(page, 'Replay intro with sound');
-  await click(page, 'Skip intro');
+  await click(page, 'Replay intro');
+  await expect(page.locator('.co-intro')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(rail(page)).toBeFocused();
 });
 test('reduced motion, presets, custom time, keyboard and midnight guard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(mass(page)).toContainText('340.3');
+  await expect(mass(page)).toHaveAttribute('aria-label', /14:00 IST/);
   await expect(page.locator('[data-rail-ball]')).toHaveAttribute('data-rail-ball', 'css');
-  await expect(page.getByLabel('Practice date and data source')).toHaveValue('2026-11-21');
-  for (const [clock, light] of [
-    ['06:00', 'dawn'],
-    ['10:00', 'morning'],
-    ['14:00', 'afternoon'],
-    ['18:00', 'floodlights'],
-  ]) {
+  await expect(page.locator('[data-date-card="2026-12-20"]')).toHaveAttribute('aria-pressed', 'true');
+  for (const clock of ['06:00', '10:00', '14:00', '18:00']) {
     await click(page, clock);
-    await expect(page.locator('.stadium')).toHaveAttribute('data-light', light);
-    await expect(page.locator('.scores [aria-pressed=true]')).toContainText(clock);
+    await expect(page.locator('.presets [aria-pressed=true]')).toContainText(clock);
   }
   await rail(page).press('ArrowRight');
   await expect(rail(page)).toHaveAttribute('aria-valuetext', /18:05 IST, .* micrograms/);
-  await expect(page.locator('.scores [aria-pressed=true]')).toHaveCount(0);
+  await expect(page.locator('.presets [aria-pressed=true]')).toHaveCount(0);
   await rail(page).press('Home');
   await expect(rail(page)).toHaveValue('0');
   await rail(page).press('End');
@@ -57,29 +51,28 @@ test('reduced motion, presets, custom time, keyboard and midnight guard', async 
   await expect(page.locator('#drills')).toContainText('past midnight');
   await page.reload();
   await expect(rail(page)).toHaveValue('1320');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await click(page, 'Reset plan');
-  await expect(mass(page)).toContainText('340.3');
+  await expect(mass(page)).toHaveAttribute('aria-label', /14:00 IST/);
 });
-test('recorded rise resets training, supports pause, one-minute inspection and table', async ({ page }) => {
+test('ground, date, evidence, and cleaner start follow the active plan', async ({ page }) => {
   await enter(page);
-  await activate(page, 'Increase Batting minutes');
-  await activate(page, 'Replay a recorded rise');
-  await expect(mass(page)).toContainText('589.3');
-  await expect(page.locator('.legend')).toContainText('260.0 µg');
-  await expect(page.locator('.replay')).toContainText('+329.3 µg');
-  await expect(page.locator('.method-note')).toContainText('50.25 to 225.5 µg/m³');
-  const range = page.getByLabel('Replay minute');
-  await range.press('Space');
-  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  await range.press('Home');
-  await range.press('ArrowRight');
-  await expect(range).toHaveValue('1');
-  await range.press('End');
-  await expect(page.locator('.replay-readout')).toContainText('225.5');
-  await page.getByText('View replay data').press('Enter');
-  await expect(page.locator('.replay tbody tr')).toHaveCount(25);
-  await page.getByTestId('mode-switch').press('Space');
-  await expect(mass(page)).toContainText('260.0');
+  const dates = page.getByRole('region', { name: 'Practice dates' });
+  await expect(dates.getByRole('button')).toHaveCount(2);
+  await expect(dates).not.toContainText(/forecast|model|archive|blackout/i);
+  await page.locator('[data-date-card="2026-12-21"]').click();
+  await page.locator('[data-venue-id="sarakki"]').click();
+  await click(page, '06:00');
+  await expect(mass(page)).toHaveAttribute('aria-label', /Sarakki.*21 Dec 2026.*06:00 IST/);
+  await expect(page.locator('.sgd-dose-chart li')).toHaveCount(3);
+  const cleaner = page.getByRole('button', { name: /^Jump to \d/ });
+  await expect(cleaner).toBeVisible();
+  const cleanTime = (await cleaner.innerText()).match(/\d{2}:\d{2}/)![0];
+  await cleaner.click();
+  await expect(mass(page)).toHaveAttribute('aria-label', new RegExp(cleanTime + ' IST'));
+  await page.getByRole('button', { name: 'Show evidence' }).click();
+  await expect(page.getByRole('region', { name: 'What drives the result' })).toContainText('Sarakki');
+  await expect(page.getByRole('region', { name: 'Around the ground' })).toContainText('Sarakki');
 });
 test('lineup movement, warm-up lock, optimization, apply, undo and hold alternative', async ({ page }) => {
   await enter(page);
@@ -104,7 +97,7 @@ test('lineup movement, warm-up lock, optimization, apply, undo and hold alternat
   await activate(page, 'Cancel');
   await page.locator('.co-hold-btn').press('Enter');
   await activate(page, 'Confirm');
-  await expect(mass(page)).toContainText('340.3');
+  await expect(mass(page)).toHaveAttribute('aria-label', /14:00 IST/);
 });
 async function png(page: Page) {
   const download = page.waitForEvent('download');
@@ -126,10 +119,11 @@ test('save, copy or manual fallback, reopen in fresh tab, edit a local copy, PNG
   await expect(page.locator('.ticket [role=status]')).toContainText(/Link copied|Clipboard blocked/);
   await png(page);
   const shared = await context.newPage();
+  await shared.clock.setFixedTime(new Date('2026-12-20T08:30:00Z'));
   await shared.goto(url);
   await expect(shared.locator('.co-intro')).toHaveCount(0);
   await expect(shared.locator('.caw-shared-notice')).toContainText('original');
-  await expect(mass(shared)).toContainText('676.6');
+  await expect(mass(shared)).toHaveAttribute('aria-label', /06:00 IST/);
   await rail(shared).press('ArrowRight');
   await expect(shared.locator('.caw-shared-notice')).toContainText('local copy');
   await expect(shared).toHaveURL(/\/$/);
@@ -144,11 +138,11 @@ test('failed save and expired link leave local plan intact, offline font fallbac
   );
   await click(page, 'Save plan');
   await expect(page.locator('.ticket [role=status]')).toContainText('could not save');
-  await expect(mass(page)).toContainText('676.6');
+  await expect(mass(page)).toHaveAttribute('aria-label', /06:00 IST/);
   await page.unroute('**/api/v1/plans**');
   await page.goto('/p/Missing000');
   await expect(page.locator('.caw-shared-notice')).toContainText('expired');
-  await expect(mass(page)).toContainText('676.6');
+  await expect(mass(page)).toHaveAttribute('aria-label', /06:00 IST/);
   await page.route('**/api/**', (r) => r.abort());
   await page.addInitScript(() => {
     Object.defineProperty(document, 'fonts', {
@@ -160,83 +154,18 @@ test('failed save and expired link leave local plan intact, offline font fallbac
     });
   });
   await page.reload();
-  await expect(page.getByText('Offline · saved data')).toBeVisible();
+  await expect(page.getByText('Offline', { exact: true })).toBeVisible();
   await png(page);
   await expect(page.locator('.ticket [role=status]')).toContainText('system fonts');
 });
-test('blocked storage, audio and media failure recover to the planner', async ({ page }) => {
-  await page.addInitScript(() => {
-    for (const name of ['sessionStorage', 'localStorage'])
-      Object.defineProperty(window, name, {
-        get() {
-          throw Error('blocked');
-        },
-      });
-    Object.defineProperty(window, 'AudioContext', {
-      value: class BlockedAudio {
-        constructor() {
-          document.documentElement.dataset.audioAttempted = 'true';
-          throw new DOMException('Audio blocked', 'NotAllowedError');
-        }
-      },
-    });
-  });
-  // Hold the video request until the blocked-audio state is observed, independent of driver latency.
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route('**/video/**', async (r) => {
-    await held;
-    await r.abort().catch(() => {});
-  });
-  await page.addInitScript(() => {
-    const observe = new MutationObserver(() => {
-      const optIn = document.querySelector<HTMLButtonElement>('.intro-nav button[aria-pressed]');
-      if (!optIn) return;
-      observe.disconnect();
-      optIn.click();
-      // Allow React to commit both the opt-in and rejection before sampling.
-      const check = () => {
-        if (!optIn.isConnected) return;
-        if (
-          document.documentElement.dataset.audioAttempted &&
-          optIn.getAttribute('aria-pressed') === 'false'
-        ) {
-          document.documentElement.dataset.audioRetry = optIn.innerText;
-        } else requestAnimationFrame(check);
-      };
-      requestAnimationFrame(() => requestAnimationFrame(check));
-    });
-    observe.observe(document, { childList: true, subtree: true });
-  });
+test('media failure recovers to the planner without requesting audio', async ({ page }) => {
+  const audio: string[] = [];
+  page.on('request', (request) => { if (request.url().includes('/audio/')) audio.push(request.url()); });
+  await page.route('**/video/**', (route) => route.abort());
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  try {
-    await expect(page.locator('html')).toHaveAttribute('data-audio-retry', 'Enable sound');
-  } finally {
-    release();
-  }
+  await expect(rail(page)).toBeVisible();
   await expect(page.locator('.co-intro')).toHaveCount(0);
-  await expect(mass(page)).toContainText('340.3');
-});
-test('recorded, historical, stale CAMS, same-duration Plan B and alternate venues', async ({ page }) => {
-  await enter(page);
-  await expect(page.getByTestId('model-total')).toBeVisible();
-  await page.getByLabel('Plan B start').selectOption('840');
-  await expect(page.getByTestId('plan-difference')).toContainText('same estimated mass');
-  for (const id of ['chinnaswamy', 'sarakki', 'st-johns']) {
-    await page.getByLabel('Practice ground').selectOption(id);
-    await expect(page.locator('.caw-match')).toContainText('Same 120 minutes');
-    await expect(page.locator('.caw-match')).toContainText('Hour by hour');
-  }
-  const forecast = page.locator('optgroup[label="CAMS forecasts"] option').first();
-  await page.clock.setFixedTime(new Date('2027-01-10T00:00:00Z'));
-  await page
-    .getByLabel('Practice date and data source')
-    .selectOption((await forecast.getAttribute('value')) as string);
-  await expect(page.locator('.stale')).toContainText('Archived forecast');
-  await expect(page.getByTestId('model-total')).toHaveCount(0);
-  await expect(page.locator('.data-credit')).toContainText('CAMS');
+  expect(audio).toEqual([]);
 });
 test('layouts, orientation, sticky summary and zoom reflow preserve custom time', async ({
   page,
@@ -255,12 +184,6 @@ test('layouts, orientation, sticky summary and zoom reflow preserve custom time'
     await page.setViewportSize({ width, height });
     await expect(rail(page)).toHaveValue('845');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    if (width < 768)
-      expect(
-        await page
-          .locator('.scores')
-          .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
-      ).toBe(2);
     if (width === 390 || width === 1440) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.screenshot({ path: '.local/clear-qa/' + testInfo.project.name + '-' + width + '.png' });

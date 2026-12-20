@@ -1,17 +1,18 @@
 import { INDIA_CITIES, findIndiaCity } from '@cleanair/contracts/india';
 import { fetchLocationsForecast } from '@cleanair/forecast/src/provider';
-import type { Day } from '@cleanair/forecast';
+import { istDate, type Day } from '@cleanair/forecast';
+import { store } from './store';
+import { epochSeconds } from './time';
 import { RequestError } from './errors';
 import { getForecasts } from './evidence-service';
 
 const CACHE_TTL_MS = 15 * 60_000;
-const cache = new Map<string, { expiresAt: number; days: Day[] }>();
 
 export function listIndiaCities() {
   return INDIA_CITIES;
 }
 
-export async function getCityForecasts(cityId: string | undefined): Promise<{
+export async function getCityForecasts(cityId: string | undefined, expected?: string): Promise<{
   cityId: string;
   source: 'live-open-meteo' | 'cached-city' | 'bengaluru-cache';
   days: Day[];
@@ -25,12 +26,18 @@ export async function getCityForecasts(cityId: string | undefined): Promise<{
     return { cityId: city.id, source: 'bengaluru-cache', days };
   }
 
-  const hit = cache.get(city.id);
-  if (hit && hit.expiresAt > Date.now()) {
+  const key = { PK: 'CITY#' + city.id, SK: 'FORECAST' };
+  const hit = await store.get(key.PK, key.SK);
+  if (hit?.days && (
+    hit.days[0]?.fetchedAt === expected && expected !== undefined ||
+    (hit.version ?? 0) + CACHE_TTL_MS > Date.now() && hit.days[0]?.date === istDate()
+  )) {
     return { cityId: city.id, source: 'cached-city', days: hit.days };
   }
 
   const days = await fetchLocationsForecast(city.venues);
-  cache.set(city.id, { expiresAt: Date.now() + CACHE_TTL_MS, days });
-  return { cityId: city.id, source: 'live-open-meteo', days };
+  const version = Date.parse(days[0]!.fetchedAt);
+  const updated = await store.putIfVersion({ ...key, days, version, ttl: epochSeconds() + 86400 }, hit?.version ?? null);
+  const stored = updated ? days : (await store.get(key.PK, key.SK))?.days ?? days;
+  return { cityId: city.id, source: updated ? 'live-open-meteo' : 'cached-city', days: stored };
 }

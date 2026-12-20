@@ -30,9 +30,12 @@ export const StartTimeControl = memo(function StartTimeControl({
     const align = () => {
       const active = wrap.querySelectorAll('button')[selected];
       if (!active) {
-        pill.style.opacity = '0';
+        pill.style.display = 'none';
+        pill.style.width = '';
+        pill.style.left = '';
         return;
       }
+      pill.style.display = '';
       const cross = pill.offsetTop !== active.offsetTop;
       if (cross && !reducedMotion() && pill.style.width) {
         const ghost = pill.cloneNode() as HTMLElement;

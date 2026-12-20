@@ -69,7 +69,6 @@ async function route(event: HttpEvent) {
   if (method !== 'POST') throw noRoute();
   if (path === '/plans') {
     const req = savePlanRequestSchema.parse(parseBody(event));
-    checkPlan(req.plan);
     return json(await savePlan(req, undefined, query?.fetchedAt), 201);
   }
   if (path === '/compare') {
@@ -79,7 +78,6 @@ async function route(event: HttpEvent) {
   }
   if (path === '/optimize') {
     const req = optimizeRequestSchema.parse(parseBody(event));
-    checkPlan(req.plan);
     if (req.search && req.search.earliestStartMinute > req.search.latestStartMinute)
       throw new RequestError('VALIDATION', 'Invalid search range.');
     return json(optimize(req, await getSeries(req.plan.groundId, req.plan.date)));

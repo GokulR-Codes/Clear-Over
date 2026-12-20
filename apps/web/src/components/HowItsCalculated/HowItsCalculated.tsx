@@ -51,7 +51,7 @@ export const HowItsCalculated = memo(function HowItsCalculated({ simulation }: H
       </div>
 
       <p className="caw-calc-footnote" data-slot="calc-footnote">
-        *Illustrative ventilation rates. Assumes a constant PM2.5 concentration within each session in Quick mode. Actual inhaled mass varies.
+        *Ventilation rates are illustrative. Actual inhaled mass varies by player and conditions.
       </p>
     </section>
   );

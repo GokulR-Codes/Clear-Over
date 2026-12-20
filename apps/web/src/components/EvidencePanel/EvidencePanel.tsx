@@ -1,76 +1,58 @@
 import { memo } from 'react';
-import type { Evidence } from '@cleanair/contracts';
-import { formatQualityLabel } from '../../lib/format';
+import type { SimulationResult } from '@cleanair/contracts';
+import { formatUg, istClock } from '../../lib/format';
 import './EvidencePanel.css';
 
 interface EvidencePanelProps {
-  evidence: Evidence;
+  simulation: SimulationResult;
+  groundName: string;
   highlightedNote?: string | null;
 }
 
-export const EvidencePanel = memo(function EvidencePanel({ evidence, highlightedNote }: EvidencePanelProps) {
+export const EvidencePanel = memo(function EvidencePanel({ simulation, groundName, highlightedNote }: EvidencePanelProps) {
+  const { evidence, startMinute, endMinute, totalUg, activities, mode } = simulation;
+  const regional = evidence.sourceKind === 'cams';
+  const topDrill = activities.reduce<(typeof activities)[number] | undefined>((top, drill) =>
+    !top || drill.inhaledUg > top.inhaledUg ? drill : top, undefined);
+
   return (
     <section className="co-panel" aria-labelledby="evidence-heading" data-slot="evidence-panel">
-      <span className="co-eyebrow">Pitch report</span>
-      <h2 id="evidence-heading">Evidence &amp; limitations</h2>
+      <h2 id="evidence-heading">What drives the result</h2>
+      <p className="caw-evidence-result">
+        <strong>{formatUg(totalUg)} µg</strong> estimated PM2.5 inhaled at {groundName},
+        {' '}{istClock(startMinute)}–{istClock(endMinute)} IST.
+      </p>
       <dl className="caw-evidence-grid">
         <div>
-          <dt>Source</dt>
+          <dt>Where the numbers come from</dt>
           <dd>{evidence.source}</dd>
+          <dd>{regional
+            ? <>CAMS Global uses a regional grid of about 45 km. Nearby grounds may share a value. <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo data and resolution</a></>
+            : evidence.stationName && `${evidence.stationName} · ${evidence.stationDistanceKm} km from the ground`}</dd>
         </div>
         <div>
-          <dt>Quality</dt>
-          <dd data-testid="evidence-quality">{evidence.sourceKind==='cams'?'Regional model':formatQualityLabel(evidence.quality)}</dd>
+          <dt>Data fetched</dt>
+          <dd className="co-mono"><time dateTime={evidence.fetchedAt}>{evidence.fetchedAt.slice(0, 10)} · {evidence.fetchedAt.slice(11, 16)} IST</time></dd>
         </div>
         <div>
-          <dt>Station</dt>
-          <dd>
-            {evidence.stationName ?? 'None'}
-            {evidence.stationDistanceKm !== null ? ` (${evidence.stationDistanceKm} km)` : ''}
-          </dd>
+          <dt>Why timing and drills matter</dt>
+          <dd>{mode === 'hourly' ? 'Each drill uses the PM2.5 during its time window, its minutes and its assumed breathing rate.'
+            : 'This saved plan uses the PM2.5 at the start for each drill, weighted by its minutes and assumed breathing rate.'}</dd>
+          {topDrill && totalUg > 0 && <dd><b>{topDrill.label}</b> contributes {formatUg(topDrill.inhaledUg)} µg
+            ({Math.round(100 * topDrill.inhaledUg / totalUg)}% of the session) over {topDrill.minutes} min
+            at {topDrill.ventilationLpm} L/min.</dd>}
         </div>
         <div>
-          <dt>Last observation</dt>
-          <dd className="co-mono">{evidence.observedAt ?? 'Forecast only'}</dd>
-        </div>
-        <div>
-          <dt>Fetched at</dt>
-          <dd className="co-mono">{evidence.fetchedAt}</dd>
-        </div>
-        <div>
-          <dt>Version</dt>
-          <dd className="co-mono" data-testid="evidence-version">
-            v{evidence.version}
-          </dd>
+          <dt>How to read the comparison</dt>
+          <dd>Every ground gets the same start time, duration and drills. Differences in the air values drive changes in dose. Wind, roads and land use give local context.</dd>
+          <dd>Individual breathing rates and conditions at the pitch can differ.</dd>
         </div>
       </dl>
-
       {highlightedNote && (
         <p className="caw-highlight-note" data-slot="evidence-highlight">
-          Selected map feature: <strong>{highlightedNote}</strong>
+          Map feature · <strong>{highlightedNote}</strong>
         </p>
       )}
-
-      <div className="caw-evidence-cols">
-        <div>
-          <h3>What&apos;s missing</h3>
-          <ul className="caw-missing-list">
-            {evidence.missing.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-        {evidence.notes.length > 0 && (
-          <div>
-            <h3>Notes</h3>
-            <ul>
-              {evidence.notes.map((note, idx) => (
-                <li key={idx}>{note}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
     </section>
   );
 });

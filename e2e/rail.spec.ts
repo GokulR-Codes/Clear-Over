@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
+import type { Locator } from '@playwright/test';
+import { expect, test } from './planner-fixture';
 
 async function countCompositedRedPixels(canvas: Locator): Promise<number> {
   return canvas.evaluate(

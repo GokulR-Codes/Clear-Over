@@ -1,5 +1,4 @@
 const seen = 'co_intro_seen_v1';
-const sound = 'co_intro_sound_v1';
 type StorageName = 'localStorage' | 'sessionStorage';
 
 function flag(storage: StorageName, key: string, value?: boolean) {
@@ -11,7 +10,6 @@ function flag(storage: StorageName, key: string, value?: boolean) {
   }
 }
 
-export const soundPreference = (value?: boolean) => flag('sessionStorage', sound, value);
 export function eligible() {
   return !location.pathname.startsWith('/p/') && !flag('sessionStorage', seen) && !flag('localStorage', seen);
 }

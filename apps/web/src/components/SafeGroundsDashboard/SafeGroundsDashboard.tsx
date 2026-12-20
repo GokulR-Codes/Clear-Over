@@ -2,24 +2,16 @@ import { memo, type ReactNode } from 'react';
 import type { ConcentrationPoint } from '@cleanair/contracts/constants';
 import type { IndiaCity } from '@cleanair/contracts/india';
 import type { VenueAlert, VenueAssessment } from '@cleanair/core';
-import { addDaysYmd, formatDateHeader, formatUg, istClock } from '../../lib/format';
+import { formatDateHeader, formatUg, istClock } from '../../lib/format';
 import { StartTimeControl } from '../StartTimeControl/StartTimeControl';
 import './SafeGroundsDashboard.css';
-import { GroundComparisonPanel } from './GroundComparisonPanel';
-
-export interface DateOptionMeta {
-  date: string;
-  kind: 'forecast' | 'recorded';
-}
-
 interface SafeGroundsDashboardProps {
   captainName: string;
   city: IndiaCity;
   date: string;
-  sourceLabel: string;
   loadingCity: boolean;
   cityError: string | null;
-  availableDates: DateOptionMeta[];
+  availableDates: string[];
   startMinute: number;
   durationMinutes: number;
   activePoints: ConcentrationPoint[];
@@ -38,7 +30,6 @@ interface SafeGroundsDashboardProps {
   onOpenClockPicker: () => void;
   onEditProfile: () => void;
   onRetryCity: () => void;
-  onSwitchToBengaluru: () => void;
 }
 
 const DURATION_CHIPS = [60, 90, 120, 150, 180, 240];
@@ -48,7 +39,7 @@ function ScoreRing({ score, tier }: { score: number; tier: VenueAssessment['tier
   const c = 2 * Math.PI * r;
   const offset = c - (score / 100) * c;
   return (
-    <div className={`sgd-ring is-${tier}`} aria-label={`Safety score ${score} out of 100`}>
+    <div className={`sgd-ring is-${tier}`} aria-label={`Exposure score ${score} out of 100`}>
       <svg viewBox="0 0 60 60" aria-hidden="true">
         <circle cx="30" cy="30" r={r} className="sgd-ring-bg" />
         <circle
@@ -69,7 +60,6 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
   captainName,
   city,
   date,
-  sourceLabel,
   loadingCity,
   cityError,
   availableDates,
@@ -91,40 +81,21 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
   onOpenClockPicker,
   onEditProfile,
   onRetryCity,
-  onSwitchToBengaluru,
 }: SafeGroundsDashboardProps) {
   const greetingName = captainName.trim() ? `Capt. ${captainName.trim()}` : 'Skipper';
   const maxDurationAllowed = Math.min(240, Math.max(30, 1440 - startMinute));
 
-  const dateLookup = new Map(availableDates.map((d) => [d.date, d]));
-  const forecastDates = availableDates
-    .filter((d) => d.kind === 'forecast')
-    .map((d) => d.date)
-    .sort();
-  const recordedDates = availableDates
-    .filter((d) => d.kind === 'recorded')
-    .map((d) => d.date)
-    .sort()
-    .reverse();
-
-  const currentMeta = dateLookup.get(date);
-  const currentInfo = formatDateHeader(date);
-  const showForecastHorizon = forecastDates.length > 0 && (currentMeta?.kind !== 'recorded' || recordedDates.length === 0);
-  const stripAnchor = showForecastHorizon
-    ? forecastDates[0]!
-    : availableDates.some((d) => d.date === date)
-      ? addDaysYmd(date, -2)
-      : addDaysYmd(date, 0);
-  const horizonDays = Array.from({ length: 5 }, (_, idx) => addDaysYmd(stripAnchor, idx));
-  const activeHorizonCount = horizonDays.filter((d) => dateLookup.has(d)).length;
+  const best = ranked[0];
+  const comparison = best && current?.id === best.id ? ranked[1] : current;
+  const preferred = current && best && best.id !== current.id && current.totalUg - best.totalUg >= 1.5
+    ? best : undefined;
+  const gap = best && comparison ? comparison.totalUg - best.totalUg : 0;
+  const maxDose = Math.max(1, ...ranked.map((venue) => venue.totalUg));
 
   return (
     <section className="sgd" aria-label="Safe grounds dashboard" data-slot="safe-grounds-dashboard">
       <div className="sgd-topbar">
         <div className="sgd-greeting">
-          <span className="co-eyebrow">
-            {sourceLabel} · {date}
-          </span>
           <h1>
             {greetingName}&apos;s ground check — <b>{city.name}</b>
           </h1>
@@ -148,125 +119,41 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
       </div>
 
       {!loadingCity && !cityError && (
-        <section
-          className="sgd-date-panel"
-          aria-label="Prediction date and day selection"
-          data-slot="date-selection-panel"
-        >
-        <div className="sgd-date-header">
-          <div className="sgd-date-display">
-            <span className="co-eyebrow">
-              {currentMeta?.kind === 'recorded'
-                ? 'Displaying recorded CPCB / KSPCB day'
-                : 'Displaying model prediction date & day'}
-            </span>
-            <div className="sgd-date-title-row">
-              <strong>{currentInfo.fullLabel}</strong>
-              <span className={`sgd-date-kind-pill is-${currentMeta?.kind ?? 'forecast'}`}>
-                {currentMeta?.kind === 'recorded' ? 'Recorded Archive' : 'Model Prediction'}
-              </span>
+        <section className="sgd-date-panel" aria-label="Practice dates" data-slot="date-selection-panel">
+          <h2>{formatDateHeader(date).fullLabel}</h2>
+          {availableDates.length > 0 && (
+            <div className="sgd-date-strip" role="group" aria-label="Choose a practice date">
+              {availableDates.map((ymd) => {
+                const info = formatDateHeader(ymd);
+                const selected = ymd === date;
+                return (
+                  <button key={ymd} type="button" aria-pressed={selected} data-date-card={ymd}
+                    className={`sgd-day-card${selected ? ' is-selected' : ''}`}
+                    onClick={() => onSelectDate(ymd)}>
+                    <span className="sgd-day-weekday">{info.weekdayShort}</span>{' '}
+                    <strong>{info.dayMonth}</strong><span className="co-sr-only"> {ymd.slice(0, 4)}</span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
-
-          <div className="sgd-date-controls">
-            <span className="sgd-horizon-note">
-              {showForecastHorizon
-                ? `${forecastDates.length} ${forecastDates.length === 1 ? 'day' : 'days'} predicted for ${city.name} · later dates blacked out`
-                : `${activeHorizonCount} recorded ${activeHorizonCount === 1 ? 'day' : 'days'} in this week window · missing days blacked out`}
-            </span>
-            {currentMeta?.kind === 'recorded' && forecastDates.length > 0 && (
-              <button
-                type="button"
-                className="sgd-forecast-jump"
-                onClick={() => onSelectDate(forecastDates[forecastDates.length > 1 ? 1 : 0]!)}
-              >
-                Switch to live {forecastDates.length}-day model forecast →
-              </button>
-            )}
-            {recordedDates.length > 1 && (
-              <label className="sgd-date-wrap">
-                <span>Past archive:</span>
-                <select
-                  aria-label="Select recorded archive date"
-                  value={date}
-                  onChange={(e) => onSelectDate(e.target.value)}
-                >
-                  {forecastDates.length > 0 && (
-                    <optgroup label="Live model prediction dates">
-                      {forecastDates.map((d) => (
-                        <option key={d} value={d}>
-                          {d} · {formatDateHeader(d).weekdayShort} (Model)
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  <optgroup label="Recorded archive dates">
-                    {recordedDates.map((d) => (
-                      <option key={d} value={d}>
-                        {d} · {formatDateHeader(d).weekdayShort} (Recorded)
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              </label>
-            )}
-          </div>
-        </div>
-
-        <div className="sgd-date-strip" role="group" aria-label="Selectable dates vs blacked out horizon">
-          {horizonDays.map((ymd) => {
-            const meta = dateLookup.get(ymd);
-            const info = formatDateHeader(ymd);
-            const selected = ymd === date;
-            const available = Boolean(meta);
-            return (
-              <button
-                key={ymd}
-                type="button"
-                disabled={!available}
-                aria-disabled={!available}
-                aria-pressed={selected}
-                data-date-card={ymd}
-                data-blackout={available ? 'false' : 'true'}
-                className={`sgd-day-card${selected ? ' is-selected' : ''}${available ? '' : ' is-blackout'}`}
-                onClick={() => {
-                  if (available) onSelectDate(ymd);
-                }}
-              >
-                <span className="sgd-day-weekday">{info.weekdayShort}</span>
-                <strong>{info.dayMonth}</strong>
-                <small>
-                  {!available
-                    ? 'Blacked out · No record'
-                    : selected
-                      ? `Selected · ${meta!.kind === 'recorded' ? 'Recorded' : 'Forecast'}`
-                      : meta!.kind === 'recorded'
-                        ? 'Recorded data'
-                        : 'Model ready'}
-                </small>
-              </button>
-            );
-          })}
-        </div>
+          )}
         </section>
       )}
 
       {loadingCity ? (
         <div className="sgd-status-card" role="status">
-          <strong>Loading live CAMS air-quality forecast for {city.name}…</strong>
-          <p>Fetching hourly PM2.5 and weather across all {city.venues.length} grounds in {city.name}.</p>
+          <strong>Loading practice dates for {city.name}…</strong>
+          <p>Fetching hourly air-quality and weather data.</p>
         </div>
       ) : cityError ? (
         <div className="sgd-status-card is-error" role="alert">
-          <strong>Live forecast unavailable for {city.name}</strong>
-          <p>{cityError} We never substitute made-up readings for live air data.</p>
+          <strong>Practice data unavailable for {city.name}</strong>
+          <p>{cityError}</p>
           <div className="sgd-status-actions">
             <button type="button" className="co-btn-primary" onClick={onRetryCity}>
-              Retry live fetch
+              Try again
             </button>
-            <button type="button" className="co-btn-secondary" onClick={onSwitchToBengaluru}>
-              View Bengaluru recorded archive
-            </button>
+
           </div>
         </div>
       ) : (
@@ -275,7 +162,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
             <div className={`sgd-safe-count ${safeCount > 0 ? 'has-safe' : 'no-safe'}`}>
               <span className="sgd-dot" aria-hidden="true" />
               <strong>
-                {safeCount} of {ranked.length} {ranked.length === 1 ? 'ground' : 'grounds'} safe to play
+                {safeCount} of {ranked.length} {ranked.length === 1 ? 'ground' : 'grounds'} in the lower exposure tiers
               </strong>
               <span>
                 at {istClock(startMinute)} IST for {durationMinutes} min
@@ -283,42 +170,34 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
             </div>
             {current && (
               <div className={`sgd-hero-risk is-${current.tier}`}>
-                <small>Selected risk</small>
+                <small>Selected dose index</small>
                 <strong>{current.riskPct}%</strong>
-                <span>{current.tierLabel}</span>
+                <span>{current.tier === 'safe' || current.tier === 'playable' ? 'Lower estimated dose' : 'Higher estimated dose'}</span>
               </div>
             )}
           </div>
 
-          {current && currentMeta?.kind === 'forecast' && (
-            <GroundComparisonPanel city={city} venue={current.id} date={date} start={startMinute} />
-          )}
-          {alert && (alert.kind === 'shift-time' || currentMeta?.kind !== 'forecast') && (
-            <div className="sgd-alert" role="alert" data-slot="venue-alert">
+          {(alert?.kind === 'shift-time' || preferred) && (
+            <div className="sgd-alert" role="status" data-slot="venue-alert">
               <div className="sgd-alert-head">
                 <span aria-hidden="true">⚠</span>
-                <strong>{alert.headline}</strong>
+                <strong>{alert?.kind === 'shift-time' ? alert.headline : `Lower exposure at ${istClock(startMinute)} IST`}</strong>
               </div>
-              <p>{alert.comment}</p>
+              {alert?.kind === 'shift-time' && <p>{alert.comment}</p>}
+              {preferred && (
+                <p>At {istClock(startMinute)} IST, <strong>{preferred.name}</strong> has the lowest estimated dose
+                  for this session ({formatUg(gap)} µg less than your selection).</p>
+              )}
               <div className="sgd-alert-options">
-                {alert.kind === 'switch-venue' &&
-                  alert.options.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className="sgd-alert-btn"
-                      onClick={() => onSelectVenue(opt.id)}
-                    >
-                      Switch to {opt.name} · Score {opt.score} ({opt.riskPct}% risk)
-                    </button>
-                  ))}
-                {alert.kind === 'shift-time' && alert.bestStartMinute !== undefined && (
-                  <button
-                    type="button"
-                    className="sgd-alert-btn"
-                    onClick={() => onChangeStart(alert.bestStartMinute!)}
-                  >
-                    Shift to {istClock(alert.bestStartMinute)} IST (−{alert.deltaPct}% risk)
+                {preferred && (
+                  <button type="button" className="sgd-alert-btn" onClick={() => onSelectVenue(preferred.id)}>
+                    Switch to {preferred.name}
+                  </button>
+                )}
+                {alert?.kind === 'shift-time' && alert.bestStartMinute !== undefined && (
+                  <button type="button" className="sgd-alert-btn"
+                    onClick={() => onChangeStart(alert.bestStartMinute!)}>
+                    Shift to {istClock(alert.bestStartMinute)} IST (−{alert.deltaPct}% dose)
                   </button>
                 )}
               </div>
@@ -347,14 +226,14 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                         <span className="sgd-rank">#{v.rank}</span>
                         <strong>{v.name}</strong>
                         <div className="sgd-badges">
-                          {v.isPrescribed && currentMeta?.kind !== 'forecast' && <span className="sgd-badge is-prescribed">★ Best pick</span>}
+                          {preferred?.id === v.id && <span className="sgd-badge is-prescribed">★ Preferred</span>}
                           {v.isCurrent && <span className="sgd-badge is-selected">Selected</span>}
                         </div>
                       </div>
                       <p className="sgd-venue-summary">{v.summary}</p>
                       <div className="sgd-venue-metrics">
                         <span className={`sgd-risk-pill is-${v.tier}`}>
-                          Inhaled risk: <b>{v.riskPct}%</b>
+                          Dose index: <b>{v.riskPct}%</b>
                         </span>
                         <span>~{formatUg(v.totalUg)} µg inhaled</span>
                         <span>{v.avgPm25} µg/m³ avg PM2.5</span>
@@ -366,169 +245,71 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                 ))}
               </div>
 
-              {current && (
-                <article
-                  className="sgd-science-brief"
-                  aria-label="Why this ground and how metrics are calculated"
-                  data-slot="ground-science-brief"
-                >
+              {current && best && durationMinutes > 0 && (
+                <article className="sgd-science-brief" aria-labelledby="ground-verdict"
+                  data-slot="ground-science-brief">
                   <header className="sgd-science-head">
                     <div>
-                      <span className="co-eyebrow">
-                        Why this ground &amp; calculation brief · {istClock(current.startMinute)}–
-                        {istClock(current.endMinute)} IST
-                      </span>
-                      <h3>
-                        {current.rank === 1 && !current.sameGridShare && currentMeta?.kind !== 'forecast'
-                          ? `Why ${current.name} is today's cleaner pick`
-                          : current.sameGridShare
-                            ? `How ${current.name} scores at ${istClock(current.startMinute)} IST`
-                            : `How ${current.name} compares right now`}
+                      <span className="co-eyebrow">{istClock(current.startMinute)}–{istClock(current.endMinute)} IST · Same drills at every ground</span>
+                      <h3 id="ground-verdict">
+                        {preferred ? `Why switch to ${preferred.name}?`
+                          : current.id === best.id && gap >= 1.5 ? `Why keep ${current.name}?`
+                            : ranked.length === 1 ? 'Your ground’s exposure' : 'A close ground comparison'}
                       </h3>
                     </div>
-                    <span className={`sgd-tier-tag is-${current.tier}`}>{current.tierLabel}</span>
                   </header>
-
-                  <p className="sgd-plain-verdict">
-                    {current.sameGridShare ? (
-                      <>
-                        Every ground in <strong>{city.name}</strong> sits inside the same regional air grid right
-                        now (<strong>{current.avgPm25} µg/m³</strong> PM2.5), giving an estimated{' '}
-                        <strong>{formatUg(current.totalUg)} µg</strong> session intake. Timing matters most here —
-                        shifting earlier or cutting high-sprint duration trims lung load immediately.
-                      </>
-                    ) : current.rank === 1 && current.deltaVsWorstPct > 0 ? (
-                      <>
-                        Playing at <strong>{current.name}</strong> exposes your squad to roughly{' '}
-                        <strong>{formatUg(current.totalUg)} µg</strong> of fine PM2.5 dust —{' '}
-                        <strong>{current.deltaVsWorstPct}% less pollution entering your lungs</strong> (~
-                        {formatUg(current.deltaVsWorstUg)} µg saved) compared to{' '}
-                        {ranked.at(-1)?.name ?? 'the busiest ground'}. {current.dispersionNote}
-                      </>
-                    ) : ranked[0] ? (
-                      <>
-                        At this hour, <strong>{current.name}</strong> delivers ~
-                        <strong>{formatUg(current.totalUg)} µg</strong> of inhaled PM2.5 — that&apos;s{' '}
-                        <strong>+{formatUg(current.deltaVsBestUg)} µg</strong> (+
-                        {current.deltaVsBestPct}%) more dust than top-ranked{' '}
-                        <strong>{ranked[0].name}</strong> (~{formatUg(ranked[0].totalUg)} µg).{' '}
-                        {current.dispersionNote}
-                      </>
-                    ) : (
-                      current.dispersionNote
-                    )}
-                  </p>
-
-                  <div className="sgd-factor-grid" aria-label="Atmospheric and exposure inputs">
-                    <div className="sgd-factor-card">
-                      <span>Fine dust (PM2.5)</span>
-                      <strong>{current.avgPm25} µg/m³</strong>
-                      <small>WHO 24h ref: 15 µg/m³</small>
-                    </div>
-                    <div className="sgd-factor-card">
-                      <span>Wind dispersion</span>
-                      <strong>
-                        {current.windKmh !== null ? `${Math.round(current.windKmh)} km/h` : '—'}
-                      </strong>
-                      <small>
-                        {current.windKmh === null
-                          ? 'Unavailable'
-                          : current.windKmh >= 14
-                            ? 'Breezy · clears plume'
-                            : current.windKmh <= 5
-                              ? 'Calm · slow dilution'
-                              : 'Steady airflow'}
-                      </small>
-                    </div>
-                    <div className="sgd-factor-card">
-                      <span>Mixing ceiling (PBL)</span>
-                      <strong>
-                        {current.boundaryLayerM !== null
-                          ? `${Math.round(current.boundaryLayerM)} m`
-                          : current.tempC !== null
-                            ? `${Math.round(current.tempC)}°C`
-                            : '—'}
-                      </strong>
-                      <small>
-                        {current.boundaryLayerM !== null
-                          ? current.boundaryLayerM >= 900
-                            ? 'High open air column'
-                            : current.boundaryLayerM < 450
-                              ? 'Shallow thermal lid'
-                              : 'Moderate mixing depth'
-                          : 'Ambient temperature'}
-                      </small>
-                    </div>
-                    <div className="sgd-factor-card">
-                      <span>Humidity &amp; rain</span>
-                      <strong>
-                        {current.humidityPct !== null ? `${Math.round(current.humidityPct)}%` : '—'}
-                        {current.rainMm !== null ? ` · ${current.rainMm.toFixed(1)} mm` : ''}
-                      </strong>
-                      <small>
-                        {current.rainMm !== null && current.rainMm > 0.2
-                          ? 'Rain washes dust down'
-                          : 'No wet deposition'}
-                      </small>
-                    </div>
-                  </div>
-
-                  <div className="sgd-formula-box">
-                    <div className="sgd-formula-head">
-                      <strong>Transparent calculation: Dose = Σ PM2.5(t) × Breathing Rate × Duration</strong>
-                      <code>
-                        {formatUg(current.totalUg)} µg ÷ 750 µg = {current.riskPct}% risk → Score{' '}
-                        {current.score}/100
-                      </code>
-                    </div>
-                    <div className="sgd-drill-pills" aria-label="Per-drill lung intake breakdown">
-                      {current.activities.map((a) => (
-                        <div key={a.id} className="sgd-drill-pill">
-                          <span>{a.label}</span>
-                          <strong>{formatUg(a.inhaledUg)} µg</strong>
-                          <small>
-                            {a.minutes}m · {a.ventilationLpm} L/min
-                          </small>
-                        </div>
+                  {comparison && gap >= 1.5 ? (
+                    <>
+                      <p className="sgd-plain-verdict">
+                        <strong>{best.name}</strong> comes in at <strong>{formatUg(best.totalUg)} µg</strong> versus{' '}
+                        <strong>{formatUg(comparison.totalUg)} µg</strong> at {comparison.name}.
+                        That’s <strong>{formatUg(gap)} µg lower ({Math.round(100 * gap / comparison.totalUg)}%)</strong>{' '}
+                        for the same session. Average PM2.5 is {best.avgPm25} versus {comparison.avgPm25} µg/m³.
+                        The estimate weights each drill by its breathing rate and the air during those minutes.
+                      </p>
+                      <p className="sgd-verdict-aside">{preferred
+                        ? 'Extra dust is a weird thing to put on the training schedule.'
+                        : 'For once, the lowest score on the board is exactly what you want.'}</p>
+                    </>
+                  ) : (
+                    <p className="sgd-plain-verdict">{ranked.length > 1
+                      ? 'The two closest options in this comparison differ by less than 1.5 µg. Nearby grounds can share the same air data. Check the cleaner-hour option before asking the team to cross town.'
+                      : `This session comes in at ${formatUg(current.totalUg)} µg. Check the cleaner-hour option to see how much changing the start could save.`}</p>
+                  )}
+                  <figure className="sgd-dose-chart">
+                    <figcaption>Estimated PM2.5 inhaled per session · lower is better</figcaption>
+                    <ul className="sgd-ground-bars">
+                      {ranked.map((venue) => (
+                        <li key={venue.id} className={`sgd-bar-row${venue.isCurrent ? ' is-current' : ''}`}>
+                          <span className="sgd-bar-name">{venue.name}</span>
+                          <span className="sgd-bar-val">{formatUg(venue.totalUg)} µg</span>
+                          <div className="sgd-bar-track" aria-hidden="true">
+                            <i className={`is-${venue.tier}`} style={{ width: `${100 * venue.totalUg / maxDose}%` }} />
+                          </div>
+                        </li>
                       ))}
-                    </div>
-                    {ranked.length > 1 && (
-                      <div className="sgd-ground-bars" aria-label="Ground dose comparison across city">
-                        {ranked.map((v) => {
-                          const maxUg = Math.max(1, ...ranked.map((x) => x.totalUg));
-                          const widthPct = Math.max(10, Math.round((v.totalUg / maxUg) * 100));
-                          return (
-                            <div key={v.id} className={`sgd-bar-row${v.isCurrent ? ' is-current' : ''}`}>
-                              <span className="sgd-bar-name">{v.name}</span>
-                              <div className="sgd-bar-track" aria-hidden="true">
-                                <i className={`is-${v.tier}`} style={{ width: `${widthPct}%` }} />
-                              </div>
-                              <span className="sgd-bar-val">{formatUg(v.totalUg)} µg</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
+                    </ul>
+                  </figure>
                 </article>
               )}
+
             </div>
 
             <div className="sgd-control-column">
               <aside className="sgd-control-tab" aria-label="Time and play duration controls">
                 <div className="sgd-col-head">
                   <h2>Time &amp; play-time control</h2>
-                  <small>Updates risk live</small>
+                  <small>Updates with your plan</small>
                 </div>
 
                 {current && (
                   <div className="sgd-live-stats">
                     <div>
-                      <span>Inhaled risk</span>
+                      <span>Dose index</span>
                       <strong className={`is-${current.tier}`}>{current.riskPct}%</strong>
                     </div>
                     <div>
-                      <span>Safety score</span>
+                      <span>Exposure score</span>
                       <strong>
                         {current.score}
                         <small>/100</small>
@@ -594,9 +375,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                 </div>
 
                 <p className="sgd-footnote">
-                  Inhaled risk % compares this session&apos;s estimated PM2.5 dose against a fixed 750 µg
-                  high-exposure benchmark so extending play time or editing drill minutes below updates risk in
-                  real time. Breathing rates are illustrative, not medical advice.
+                  The dose index shows the session dose as a percentage of 750 µg, capped at 100%. Lower percentages represent lower estimated exposure.
                 </p>
               </aside>
               {trainingLineup && <div className="sgd-lineup-slot">{trainingLineup}</div>}

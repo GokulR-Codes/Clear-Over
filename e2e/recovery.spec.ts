@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './planner-fixture';
 
 test('keyboard flow, equal totals and no improvement when only one drill remains', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -21,28 +21,28 @@ test('keyboard flow, equal totals and no improvement when only one drill remains
   const decrease = page.getByTestId('schedule-chip-fielding').getByRole('button', { name: /Decrease/ });
   for (let i = 0; i < 6; i++) await decrease.press('Enter');
   await expect(page.locator('#drills')).toContainText('No training minutes');
-  await expect(page.locator('.scores')).not.toContainText('%');
   await expect(page.getByTestId('find-lower-button')).toBeDisabled();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.getByText('Reset plan').press('Enter');
-  await expect(page.getByTestId('kpi-total-ug')).toContainText('340.3');
+  await expect(page.locator('#ticket canvas')).toHaveAttribute('aria-label', /14:00 IST/);
 });
 
 test('watchdog, failed save retry, pointer effects and cancellation', async ({ page }) => {
-  // The poster lasts only 650 ms, so record its insertion independent of driver polling.
+  // Record canvas fallback insertion independently of driver polling.
   await page.addInitScript(() => {
     // WebKit may stream media outside Playwright routing. Keep the element at HAVE_NOTHING.
     Object.defineProperty(HTMLVideoElement.prototype, 'src', { set() {} });
     HTMLVideoElement.prototype.play = () => new Promise<void>(() => {});
     const observer = new MutationObserver(() => {
-      if (document.querySelector('.co-intro picture img')) {
-        document.documentElement.dataset.sawPoster = 'true';
+      if (document.querySelector('[data-slot="canvas-delivery"]')) {
+        document.documentElement.dataset.sawCanvas = 'true';
         observer.disconnect();
       }
     });
     observer.observe(document, { childList: true, subtree: true });
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveAttribute('data-saw-poster', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-saw-canvas', 'true');
   await expect(page.locator('#start-time-range')).toBeFocused();
   await page.locator('.presets button').first().hover();
   const fine = await page.evaluate(
@@ -57,7 +57,7 @@ test('watchdog, failed save retry, pointer effects and cancellation', async ({ p
   await page.mouse.down();
   await page.mouse.move(3, 3);
   await page.mouse.up();
-  await expect(page.getByTestId('kpi-total-ug')).toContainText('676.6');
+  await expect(page.locator('#ticket canvas')).toHaveAttribute('aria-label', /06:00 IST/);
   await page.route('**/api/v1/plans?**', (r) => r.fulfill({ status: 503, body: '' }), { times: 1 });
   const save = page.getByRole('button', { name: 'Save plan' });
   await save.press('Enter');
@@ -79,20 +79,23 @@ test('watchdog, failed save retry, pointer effects and cancellation', async ({ p
 });
 
 test('loading skeleton, original snapshot and a separate local edit', async ({ page }) => {
-  const response = await page.request.post('/api/v1/plans', {
-    data: {
-      plan: {
-        groundId: 'st-johns',
-        date: '2026-11-21',
-        startMinute: 840,
-        minutes: { warmup: 15, batting: 45, running: 30, fielding: 30 },
-        order: ['warmup', 'running', 'batting', 'fielding'],
-      },
-      mode: 'quick',
-    },
+  await page.addInitScript(() => localStorage.setItem('co_intro_seen_v1', '1'));
+  await page.goto('/');
+  const saved = await page.evaluate(async () => {
+    const response = await fetch('/api/v1/plans', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        plan: {
+          groundId: 'st-johns', date: '2026-12-20', startMinute: 840,
+          minutes: { warmup: 15, batting: 45, running: 30, fielding: 30 },
+          order: ['warmup', 'running', 'batting', 'fielding'],
+        },
+        mode: 'quick',
+      }),
+    });
+    if (!response.ok) throw Error('Fixture save failed.');
+    return response.json();
   });
-  expect(response.ok()).toBeTruthy();
-  const saved = await response.json();
   saved.day.sites['st-johns'].pm25.fill(0);
   saved.totalUgAtSave = 0;
   let release!: () => void;
@@ -109,9 +112,9 @@ test('loading skeleton, original snapshot and a separate local edit', async ({ p
   } finally {
     release();
   }
-  await expect(page.getByTestId('kpi-total-ug')).toContainText('0.0');
-  await page.getByTestId('mode-switch').press('Space');
-  await expect(page.getByTestId('kpi-total-ug')).toContainText('319.4');
+  await expect(page.locator('#ticket canvas')).toHaveAttribute('aria-label', /^0.0 µg/);
+  await page.locator('#start-time-range').press('ArrowRight');
+  await expect(page.locator('#ticket canvas')).not.toHaveAttribute('aria-label', /^0.0 µg/);
   await expect(page.locator('.caw-shared-notice')).toContainText('local copy');
 });
 
@@ -119,9 +122,8 @@ test('reset after a render failure clears the saved edit and returns to the root
   await page.addInitScript(() => localStorage.setItem('co_intro_seen_v1', '1'));
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('.presets button').first().press('Enter');
-  await expect(page.getByTestId('kpi-total-ug')).toContainText('676.6');
-  await expect(page.getByTestId('model-total')).toBeVisible();
-  await expect(page.locator('[data-rail-ball="3d"] canvas')).toBeVisible();
+  await expect(page.locator('#ticket canvas')).toHaveAttribute('aria-label', /06:00 IST/);
+  await expect(page.locator('[data-rail-ball]')).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(Intl.NumberFormat.prototype, 'format', {
       get() {
@@ -134,6 +136,6 @@ test('reset after a render failure clears the saved edit and returns to the root
   const reset = page.getByRole('button', { name: 'Reset', exact: true });
   await expect(reset).toBeVisible();
   await reset.press('Enter');
-  await expect(page.getByTestId('kpi-total-ug')).toContainText('340.3');
+  await expect(page.locator('#ticket canvas')).toHaveAttribute('aria-label', /14:00 IST/);
   await expect(page).toHaveURL('/');
 });

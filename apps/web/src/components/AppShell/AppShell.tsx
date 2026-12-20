@@ -1,22 +1,18 @@
 import { grounds, istDate, istStamp, latestRecorded, seriesFor, snapshots, type Day } from '@cleanair/forecast';
 import { findIndiaCity, INDIA_CITIES, type IndiaCity } from '@cleanair/contracts/india';
-import { DataPicker, CaptainBrief, Matchup, ModelCheck, Weather } from '../Planning/Planning';
 import { Component, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_ORDER, DEFAULT_START_MINUTE } from '@cleanair/contracts/constants';
 import { api } from '../../lib/api';
 import {
   buildVenueAlert,
-  compareWindows,
   defaultPlan,
   evaluateCityVenues,
   findBestStartForVenue,
   scalePlanToDuration,
   sessionMinutes,
   simulate,
-  valueAt,
 } from '../../lib/engineAdapter';
-import type { ActivityId, ConcentrationSeries, Plan } from '@cleanair/contracts';
-import type { DateOptionMeta } from '../SafeGroundsDashboard/SafeGroundsDashboard';
+import type { ActivityId, EstimationMode, Plan } from '@cleanair/contracts';
 import { formatUg, istClock } from '../../lib/format';
 import { useAppStore, validDay, LOCAL_PLAN } from '../../state/store';
 import { Alerts } from '../Alerts/Alerts';
@@ -26,52 +22,22 @@ import {
   saveCaptainProfile,
   type CaptainProfile,
 } from '../CaptainOnboarding/CaptainOnboarding';
-import { CompareWindows } from '../CompareWindows/CompareWindows';
 import { CursorEffects } from '../CursorEffects/CursorEffects';
 import { EnvironmentMap } from '../EnvironmentMap/EnvironmentMap';
 import { EvidencePanel } from '../EvidencePanel/EvidencePanel';
 import { FirstRunGuide } from '../FirstRunGuide/FirstRunGuide';
 import { Footer } from '../Footer/Footer';
 import { Header } from '../Header/Header';
+import { GroundComparisonPanel } from '../SafeGroundsDashboard/GroundComparisonPanel';
 import { HazeStage } from '../HazeStage/HazeStage';
 import { HowItsCalculated } from '../HowItsCalculated/HowItsCalculated';
 import { IndiaLocationDrawer } from '../IndiaLocationDrawer/IndiaLocationDrawer';
-import { StadiumArtwork } from '../StadiumArtwork/StadiumArtwork';
-import { RecordedRiseReplay, commentary } from '../RecordedRiseReplay/RecordedRiseReplay';
 import { SafeGroundsDashboard } from '../SafeGroundsDashboard/SafeGroundsDashboard';
 import { LightingProvider } from '../TimeOfDayLighting';
 import { IntroActive } from '../OpeningSequence/OpeningSequence';
-import { ModeToggle } from '../ModeToggle/ModeToggle';
 import { SaveShare } from '../SaveShare/SaveShare';
 import { ScheduleStudio } from '../ScheduleStudio/ScheduleStudio';
-import { UncertaintyBand } from '../UncertaintyBand/UncertaintyBand';
 import './AppShell.css';
-
-function buildForecastSeries(venueId: string, day: Day): ConcentrationSeries | null {
-  const site = day.sites[venueId];
-  if (!site) return null;
-  return {
-    groundId: venueId,
-    date: day.date,
-    points: site.pm25.map((pm25, h) => ({ minute: h * 60, pm25 })),
-    evidence: {
-      sourceKind: 'cams',
-      source: 'CAMS Global via Open-Meteo · regional PM2.5 forecast',
-      quality: 'unknown',
-      stationName: null,
-      stationDistanceKm: null,
-      observedAt: null,
-      fetchedAt: istStamp(day.fetchedAt),
-      version: Date.parse(day.fetchedAt),
-      missing: ['No on-site PM2.5 monitor', 'Local traffic and smoke may differ from regional grid'],
-      notes: [
-        'CAMS Global via Open-Meteo · grid ' +
-          (site.grid ? site.grid.map((x) => x.toFixed(2)).join(', ') : 'regional') +
-          '. Nearby grounds may share a forecast cell.',
-      ],
-    },
-  };
-}
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -110,71 +76,11 @@ export class AppErrorBoundary extends Component<{ children: React.ReactNode }, E
   }
 }
 
-function useSettledBelowFold(plan: Plan, series: ConcentrationSeries) {
-  const [settled, setSettled] = useState({ plan, series });
-  const latest = useRef({ plan, series });
-  latest.current = { plan, series };
-  const lastStartTick = useRef(0);
-  const timer = useRef<number>();
-  const startDelta = Math.abs(plan.startMinute - settled.plan.startMinute);
-  const immediate =
-    plan.groundId !== settled.plan.groundId ||
-    plan.date !== settled.plan.date ||
-    plan.order !== settled.plan.order ||
-    plan.minutes !== settled.plan.minutes ||
-    series !== settled.series ||
-    startDelta === 0 ||
-    startDelta > 15;
-
-  useEffect(() => {
-    window.clearTimeout(timer.current);
-    const now = performance.now();
-    if (immediate || now - lastStartTick.current > 220) {
-      if (startDelta > 0 && startDelta <= 15) lastStartTick.current = now;
-      else if (immediate && startDelta !== 0) lastStartTick.current = 0;
-      setSettled((prev) =>
-        prev.plan === plan && prev.series === series ? prev : { plan, series },
-      );
-      return;
-    }
-    lastStartTick.current = now;
-    timer.current = window.setTimeout(() => {
-      lastStartTick.current = 0;
-      setSettled({ plan, series });
-    }, 160);
-    return () => window.clearTimeout(timer.current);
-  }, [plan, series, immediate, startDelta]);
-
-  useEffect(() => {
-    const flush = (e: Event) => {
-      if (e.type === 'pointerup' || e.type === 'pointercancel' || (e.target instanceof Element && e.target.id === 'start-time-range')) {
-        window.clearTimeout(timer.current);
-        lastStartTick.current = 0;
-        const cur = latest.current;
-        setSettled((prev) =>
-          prev.plan === cur.plan && prev.series === cur.series ? prev : cur,
-        );
-      }
-    };
-    window.addEventListener('pointerup', flush, { passive: true });
-    window.addEventListener('pointercancel', flush, { passive: true });
-    document.addEventListener('focusout', flush, true);
-    return () => {
-      window.removeEventListener('pointerup', flush);
-      window.removeEventListener('pointercancel', flush);
-      document.removeEventListener('focusout', flush, true);
-    };
-  }, []);
-
-  return immediate ? { plan, series } : settled;
-}
-
 export function AppShell() {
   const introActive = useContext(IntroActive);
   const { state, dispatch } = useAppStore();
   const [guideOpen, setGuideOpen] = useState(false);
   const [loading, setLoading] = useState(() => location.pathname.startsWith('/p/'));
-  const [replay, setReplay] = useState<{ plan: typeof state.plan; version: number }>();
   const [mapHighlight, setMapHighlight] = useState<string | null>(null);
   const [captain, setCaptain] = useState<CaptainProfile>(loadCaptainProfile);
   const [onboardingMode, setOnboardingMode] = useState<'identity' | 'time' | null>(() => {
@@ -191,9 +97,12 @@ export function AppShell() {
     error: string | null;
     retryNonce: number;
   }>({ cityId: 'bengaluru', days: [], loading: false, error: null, retryNonce: 0 });
+  const [today, setToday] = useState(istDate);
+  const [loadedCityId, setLoadedCityId] = useState<string>();
+  const [indiaPinned, setIndiaPinned] = useState<{ cityId: string; day: Day; mode: EstimationMode }>();
   const [indiaDate, setIndiaDate] = useState<string>('');
   const [indiaVenueId, setIndiaVenueId] = useState<string>('');
-  const [indiaStartMinute, setIndiaStartMinute] = useState<number>(() => loadCaptainProfile().startMinute || 840);
+  const [indiaStartMinute, setIndiaStartMinute] = useState<number>(() => loadCaptainProfile().startMinute);
   const [indiaMinutes, setIndiaMinutes] = useState<Plan['minutes']>(() => defaultPlan('st-johns', latestRecorded).minutes);
   const [indiaOrder, setIndiaOrder] = useState<ActivityId[]>(() => [...DEFAULT_ORDER]);
   const [indiaLimitMessage, setIndiaLimitMessage] = useState<string | null>(null);
@@ -202,15 +111,23 @@ export function AppShell() {
     fgRef.current?.toggleAttribute('inert', onboardingMode !== null || cityDrawerOpen);
   }, [onboardingMode, cityDrawerOpen]);
   const day = state.pinned ?? state.days[state.plan.date]!;
-  const site = day.sites[state.plan.groundId]!;
-  const weather = site.weather[Math.floor(state.plan.startMinute / 60)]!;
   const recorded = day.kind === 'recorded';
 
   const activeCity: IndiaCity = useMemo(
-    () => findIndiaCity(captain.cityId) ?? INDIA_CITIES[0]!,
-    [captain.cityId],
+    () => findIndiaCity(loadedCityId ?? captain.cityId) ?? INDIA_CITIES[0]!,
+    [loadedCityId, captain.cityId],
   );
   const isBengaluru = activeCity.id === 'bengaluru';
+
+  useEffect(() => {
+    const refreshDate = () => setToday(istDate());
+    const timer = window.setInterval(refreshDate, 30000);
+    window.addEventListener('focus', refreshDate);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refreshDate);
+    };
+  }, []);
 
   useEffect(() => {
     if (isBengaluru) {
@@ -231,8 +148,10 @@ export function AppShell() {
     }));
     void api.getIndiaForecast(activeCity.id, c.signal).then((res) => {
       if (c.signal.aborted) return;
-      if (res.ok && res.data.days.length > 0) {
-        const days = res.data.days;
+      const days = res.ok ? res.data.days
+        .filter((d) => d.kind === 'forecast' && d.date >= today)
+        .sort((a, b) => a.date.localeCompare(b.date)) : [];
+      if (days.length > 0) {
         setCityForecasts((prev) => ({
           cityId: activeCity.id,
           days,
@@ -249,61 +168,34 @@ export function AppShell() {
           cityId: activeCity.id,
           days: [],
           loading: false,
-          error: res.ok ? 'Empty forecast returned.' : res.error.message,
+          error: res.ok ? 'No upcoming dates are available.' : res.error.message,
           retryNonce: prev.retryNonce,
         }));
       }
     });
     return () => c.abort();
-  }, [activeCity, isBengaluru, cityForecasts.retryNonce]);
+  }, [activeCity, isBengaluru, cityForecasts.retryNonce, today]);
 
   const activeGround = useMemo(
     () => state.grounds.find((g) => g.id === state.plan.groundId) ?? state.grounds[0]!,
     [state.grounds, state.plan.groundId],
   );
 
-  const { plan: deferredPlan, series: deferredSeries } = useSettledBelowFold(state.plan, state.series);
-
-  const simulation = useMemo(
-    () => simulate(state.plan, state.series, state.mode),
-    [state.plan, state.series, state.mode],
-  );
-  const deferredQuick = useMemo(
-    () => simulate(deferredPlan, deferredSeries, 'quick'),
-    [deferredPlan, deferredSeries],
-  );
-  const deferredHourly = useMemo(
-    () => simulate(deferredPlan, deferredSeries, 'hourly'),
-    [deferredPlan, deferredSeries],
-  );
-  const deferredSimulation = state.mode === 'quick' ? deferredQuick : deferredHourly;
-
-  const comparePlan = useMemo(
-    () => ({ ...state.plan, startMinute: 0 }),
-    [state.plan.groundId, state.plan.date, state.plan.minutes, state.plan.order],
-  );
-  const compare = useMemo(
-    () => compareWindows(comparePlan, state.series, state.mode),
-    [comparePlan, state.series, state.mode],
-  );
-
-  const totalMinutes = sessionMinutes(state.plan);
   const alreadyDefault = useMemo(() => {
     const p = state.plan;
     return (
       p.groundId === grounds[0]!.id &&
-      p.date === latestRecorded &&
+      p.date === (Object.values(state.days).filter((d) => d.kind === "forecast" && d.date >= today).map((d) => d.date).sort()[0] ?? latestRecorded) &&
       p.startMinute === DEFAULT_START_MINUTE &&
-      state.mode === 'quick' &&
+      state.mode === 'hourly' &&
       p.minutes.warmup === 15 &&
       p.minutes.batting === 45 &&
       p.minutes.fielding === 30 &&
       p.minutes.running === 30 &&
       p.order.every((id, i) => id === DEFAULT_ORDER[i])
     );
-  }, [state.plan, state.mode]);
+  }, [state.plan, state.mode, state.days, today]);
 
-  useEffect(() => setMapHighlight(null), [state.plan.groundId, state.plan.date]);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -312,7 +204,21 @@ export function AppShell() {
       void api.getPlan(id, signal).then((res) => {
         if (signal.aborted) return;
         if (res.ok && res.data?.day && res.data.plan) {
-          dispatch({ type: 'SHARED', plan: res.data.plan, mode: res.data.mode, day: res.data.day });
+          const { plan, mode, day } = res.data;
+          const city = INDIA_CITIES.find((entry) => entry.venues.some((venue) => venue.id === plan.groundId));
+          if (city && city.id !== 'bengaluru') {
+            setLoadedCityId(city.id);
+            setIndiaPinned({ cityId: city.id, day, mode });
+            setIndiaDate(plan.date);
+            setIndiaVenueId(plan.groundId);
+            setIndiaStartMinute(plan.startMinute);
+            setIndiaMinutes(plan.minutes);
+            setIndiaOrder(plan.order);
+            dispatch({ type: 'SET_SHARED_NOTICE', message: 'Loaded the saved plan and its original data snapshot.' });
+          } else {
+            if (city) setLoadedCityId(city.id);
+            dispatch({ type: 'SHARED', plan, mode, day });
+          }
         } else {
           const reason =
             !res.ok && res.error.status === 404
@@ -335,13 +241,13 @@ export function AppShell() {
       if (signal.aborted) return;
       if (res.ok) {
         try {
-          if (res.data.length !== 3 || new Set(res.data.map((d) => d.date)).size !== 3) throw Error();
+          if (!res.data.length || new Set(res.data.map((d) => d.date)).size !== res.data.length) throw Error();
           for (const d of res.data) {
             if (!validDay(d)) throw Error();
             if (d.kind !== 'forecast' || snapshots[d.date]?.kind === 'recorded') throw Error();
           }
           dispatch({ type: 'FORECASTS', days: res.data });
-          dispatch({ type: 'SET_OFFLINE', offline: false });
+          dispatch({ type: 'SET_OFFLINE', offline: !res.data.some((d) => d.date >= istDate()) });
           return;
         } catch {
           /* retain validated snapshots */
@@ -351,12 +257,14 @@ export function AppShell() {
     }
     void sync();
     window.addEventListener('online', sync);
+    window.addEventListener('focus', sync);
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void sync();
     }, 300000);
     return () => {
       controller.abort();
       window.removeEventListener('online', sync);
+      window.removeEventListener('focus', sync);
       window.clearInterval(timer);
     };
   }, [dispatch]);
@@ -371,76 +279,21 @@ export function AppShell() {
   }, [day, state.plan.groundId, state.offline, state.pinned?.date === state.plan.date, dispatch, recorded]);
 
   useEffect(() => {
-    if (!loading && !state.pinned && location.pathname.startsWith('/p/')) history.replaceState({}, '', '/');
-  }, [loading, state.pinned]);
-  useEffect(() => {
-    if (loading || !window.IntersectionObserver) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          observer.unobserve(entry.target);
-        }
-    });
-    document.querySelectorAll('#evidence h2').forEach((h) => observer.observe(h));
-    return () => observer.disconnect();
-  }, [loading, day]);
+    if (!loading && !state.pinned && !indiaPinned && location.pathname.startsWith('/p/')) {
+      history.replaceState({}, '', '/');
+    }
+  }, [loading, state.pinned, indiaPinned]);
 
-  const handleShowSpike = useCallback(() => {
-    const plan = { ...defaultPlan('st-johns', '2026-11-08'), startMinute: 1080 };
-    dispatch({ type: 'APPLY_PLAN', plan, mode: 'hourly' });
-    setReplay((prev) => ({ plan, version: (prev?.version ?? 0) + 1 }));
-  }, [dispatch]);
-  const autoPlay = !!replay && JSON.stringify(replay.plan) === JSON.stringify(state.plan);
-  useEffect(() => {
-    if (replay && !autoPlay) setReplay(undefined);
-  }, [replay, autoPlay]);
-  const clock = istClock(state.plan.startMinute);
-  const mass = formatUg(simulation.totalUg);
-  const windFromDeg = weather[5]!;
-  const mapGround = useMemo(
-    () => ({ ...activeGround, map: { ...activeGround.map, windFromDeg } }),
-    [activeGround, windFromDeg],
-  );
-  const hourlyRows = useMemo(
-    () =>
-      deferredSeries.points.map((p) => (
-        <tr key={p.minute}>
-          <td>{istClock(p.minute)}</td>
-          <td>{p.pm25}</td>
-        </tr>
-      )),
-    [deferredSeries.points],
-  );
-  const changeTime = useCallback(
-    (startMinute: number) => dispatch({ type: 'SET_START', startMinute }),
-    [dispatch],
-  );
-  const handleReset = useCallback(() => dispatch({ type: 'RESET' }), [dispatch]);
   const handleOpenGuide = useCallback(() => setGuideOpen(true), []);
   const handleCloseGuide = useCallback(() => setGuideOpen(false), []);
-  const handleSetMode = useCallback((mode: 'quick' | 'hourly') => dispatch({ type: 'SET_MODE', mode }), [dispatch]);
-  const handleMinutes = useCallback(
-    (activityId: keyof typeof state.plan.minutes, minutes: number) =>
-      dispatch({ type: 'SET_MINUTES', activityId, minutes }),
-    [dispatch],
-  );
-  const handleChangeOrder = useCallback(
-    (order: typeof state.plan.order) => dispatch({ type: 'SET_ORDER', order }),
-    [dispatch],
-  );
-  const handleApplyPlan = useCallback((plan: typeof state.plan) => dispatch({ type: 'APPLY_PLAN', plan }), [dispatch]);
-  const handleSelectGround = useCallback((groundId: string) => dispatch({ type: 'SET_GROUND', groundId }), [dispatch]);
   const planRef = useRef(state.plan);
   planRef.current = state.plan;
-  const handleSelectDate = useCallback(
-    (date: string) => dispatch({ type: 'APPLY_PLAN', plan: { ...planRef.current, date } }),
-    [dispatch],
-  );
   const handleOffline = useCallback(() => dispatch({ type: 'SET_OFFLINE', offline: true }), [dispatch]);
   const handleOpenDetails = useCallback(() => setShowDetails(true), []);
   const handleCompleteOnboarding = useCallback(
     (profile: CaptainProfile) => {
+      setLoadedCityId(undefined);
+      setIndiaPinned(undefined);
       setCaptain(profile);
       saveCaptainProfile(profile);
       setOnboardingMode(null);
@@ -459,6 +312,8 @@ export function AppShell() {
   const handlePickCity = useCallback(
     (city: IndiaCity) => {
       const next: CaptainProfile = { ...captain, cityId: city.id, completed: true };
+      setLoadedCityId(undefined);
+      setIndiaPinned(undefined);
       setCaptain(next);
       saveCaptainProfile(next);
       setIndiaLimitMessage(null);
@@ -550,6 +405,7 @@ export function AppShell() {
     if (isBengaluru) {
       dispatch({ type: 'RESET' });
     } else {
+      setIndiaPinned(undefined);
       const def = defaultPlan(indiaVenueId || activeCity.venues[0]!.id, indiaDate || latestRecorded);
       setIndiaLimitMessage(null);
       setIndiaMinutes(def.minutes);
@@ -567,185 +423,87 @@ export function AppShell() {
   const handleDashboardDate = useCallback(
     (date: string) => {
       if (isBengaluru) dispatch({ type: 'APPLY_PLAN', plan: { ...planRef.current, date } });
-      else setIndiaDate(date);
+      else {
+        setIndiaPinned(undefined);
+        setIndiaDate(date);
+      }
     },
     [isBengaluru, dispatch],
   );
 
   const cityDashboardData = useMemo(() => {
-    if (isBengaluru) {
-      const venueInputs = activeCity.venues
-        .map((v) => {
-          const siteDay = day.sites[v.id];
-          if (!siteDay) return null;
-          const h = Math.min(24, Math.floor(state.plan.startMinute / 60));
-          const w = siteDay.weather[h];
-          return {
-            id: v.id,
-            name: v.name,
-            setting: v.setting,
-            series: seriesFor(v.id, day),
-            windKmh: w ? w[4] : null,
-            rainMm: w ? w[3] : null,
-            tempC: w ? w[0] : null,
-            humidityPct: w ? w[1] : null,
-            boundaryLayerM: w ? w[6] : null,
-          };
-        })
-        .filter((x): x is NonNullable<typeof x> => x !== null);
-      const result = evaluateCityVenues(venueInputs, state.plan, state.mode);
-      const alert = buildVenueAlert(
-        captain.name,
-        activeCity.name,
-        state.plan,
-        state.mode,
-        result.ranked,
-        state.series,
-      );
-      const activeHour = Math.min(24, Math.floor(state.plan.startMinute / 60));
-      const activeWeather = site.weather[activeHour];
-      const availableDates: DateOptionMeta[] = Object.values(state.days)
-        .map((d) => ({ date: d.date, kind: d.kind }))
-        .sort((a, b) => a.date.localeCompare(b.date));
-      const bestTime = findBestStartForVenue(state.plan, state.series, state.mode);
-      return {
-        date: day.date,
-        availableDates,
-        sourceLabel: recorded ? 'CPCB / KSPCB Recorded' : 'Live/Cached Open-Meteo CAMS',
-        startMinute: state.plan.startMinute,
-        durationMinutes: totalMinutes,
-        activePoints: state.series.points,
-        tempC: activeWeather ? activeWeather[0] : null,
-        activePlan: state.plan,
-        activeSeries: state.series,
-        activeSimulation: simulation,
-        activeCompare: compare,
-        bestTime,
-        activeVenueName: activeGround.name,
-        alreadyDefault,
-        ...result,
-        alert,
-      };
-    }
-
-    const activeIndiaDay = cityForecasts.days.find((d) => d.date === indiaDate) ?? cityForecasts.days[0];
-    if (!activeIndiaDay) {
-      return {
-        date: indiaDate || istDate(),
-        availableDates: [] as DateOptionMeta[],
-        sourceLabel: 'Live Open-Meteo CAMS',
-        startMinute: indiaStartMinute,
-        durationMinutes:
-          indiaMinutes.warmup + indiaMinutes.batting + indiaMinutes.fielding + indiaMinutes.running,
-        activePoints: [],
-        tempC: null,
-        activePlan: null,
-        activeSeries: null,
-        activeSimulation: null,
-        activeCompare: null,
-        bestTime: null,
-        activeVenueName: activeCity.venues[0]?.name ?? activeCity.name,
-        alreadyDefault: true,
-        ranked: [],
-        safeCount: 0,
-        current: undefined,
-        best: undefined,
-        alert: null,
-      };
-    }
-
-    const selectedId = activeCity.venues.some((v) => v.id === indiaVenueId)
-      ? indiaVenueId
-      : activeCity.venues[0]!.id;
-    const plan: Plan = {
-      groundId: selectedId,
-      date: activeIndiaDay.date,
-      startMinute: indiaStartMinute,
-      order: indiaOrder,
-      minutes: indiaMinutes,
-    };
-    const venueInputs = activeCity.venues
-      .map((v) => {
-        const s = buildForecastSeries(v.id, activeIndiaDay);
-        const siteDay = activeIndiaDay.sites[v.id];
-        if (!s || !siteDay) return null;
-        const h = Math.min(24, Math.floor(plan.startMinute / 60));
-        const w = siteDay.weather[h];
-        return {
-          id: v.id,
-          name: v.name,
-          setting: v.setting,
-          series: s,
-          windKmh: w ? w[4] : null,
-          rainMm: w ? w[3] : null,
-          tempC: w ? w[0] : null,
-          humidityPct: w ? w[1] : null,
-          boundaryLayerM: w ? w[6] : null,
-        };
-      })
-      .filter((x): x is NonNullable<typeof x> => x !== null);
-    const activeSeries =
-      venueInputs.find((v) => v.id === selectedId)?.series ?? venueInputs[0]?.series ?? null;
-    const result = evaluateCityVenues(venueInputs, plan, state.mode);
-    const alert = activeSeries
-      ? buildVenueAlert(captain.name, activeCity.name, plan, state.mode, result.ranked, activeSeries)
-      : null;
-    const activeSimulation = activeSeries ? simulate(plan, activeSeries, state.mode) : null;
-    const activeCompare = activeSeries
-      ? compareWindows({ ...plan, startMinute: 0 }, activeSeries, state.mode)
-      : null;
-    const bestTime = activeSeries ? findBestStartForVenue(plan, activeSeries, state.mode) : null;
-    const activeSiteDay = activeIndiaDay.sites[selectedId];
-    const activeWeather = activeSiteDay?.weather[Math.min(24, Math.floor(plan.startMinute / 60))];
+    const availableDates = isBengaluru
+      ? Object.values(state.days).filter((d) => d.kind === 'forecast' && d.date >= today).map((d) => d.date).sort()
+      : cityForecasts.cityId === activeCity.id ? cityForecasts.days.filter((d) => d.date >= today).map((d) => d.date) : [];
+    const pin = indiaPinned?.cityId === activeCity.id ? indiaPinned : undefined;
+    const activeDay = isBengaluru
+      ? state.pinned ?? state.days[availableDates.includes(state.plan.date) ? state.plan.date : availableDates[0] ?? '']
+      : pin?.day ?? cityForecasts.days.find((d) =>
+        d.date === (availableDates.includes(indiaDate) ? indiaDate : availableDates[0]));
+    const startMinute = isBengaluru ? state.plan.startMinute : indiaStartMinute;
+    const selectedId = isBengaluru ? state.plan.groundId
+      : activeCity.venues.some((v) => v.id === indiaVenueId) ? indiaVenueId : activeCity.venues[0]!.id;
     const activeVenueName = activeCity.venues.find((v) => v.id === selectedId)?.name ?? activeCity.name;
-    const indiaDefault =
-      plan.startMinute === DEFAULT_START_MINUTE &&
-      plan.minutes.warmup === 15 &&
-      plan.minutes.batting === 45 &&
-      plan.minutes.fielding === 30 &&
-      plan.minutes.running === 30 &&
-      plan.order.every((id, idx) => id === DEFAULT_ORDER[idx]);
+    const mode = isBengaluru ? state.mode : pin?.mode ?? 'hourly';
+    const minutes = isBengaluru ? state.plan.minutes : indiaMinutes;
+
+    const plan = activeDay ? {
+      groundId: selectedId, date: activeDay.date, startMinute, minutes,
+      order: isBengaluru ? state.plan.order : indiaOrder,
+    } : null;
+    const venueInputs = activeDay ? activeCity.venues.flatMap((v) => {
+      const siteDay = activeDay.sites[v.id];
+      if (!siteDay) return [];
+      const w = siteDay.weather[Math.floor(startMinute / 60)];
+      return [{
+        id: v.id, name: v.name, setting: v.setting, series: seriesFor(v.id, activeDay),
+        windKmh: w?.[4] ?? null, rainMm: w?.[3] ?? null, tempC: w?.[0] ?? null,
+        humidityPct: w?.[1] ?? null, boundaryLayerM: w?.[6] ?? null,
+      }];
+    }) : [];
+    const activeSeries = venueInputs.find((v) => v.id === selectedId)?.series;
+    const result = plan ? evaluateCityVenues(venueInputs, plan, mode) : { ranked: [], current: undefined, safeCount: 0 };
+    const activeSimulation = plan && activeSeries ? simulate(plan, activeSeries, mode) : null;
+    const alert = plan && activeSeries
+      ? buildVenueAlert(captain.name, activeCity.name, plan, mode, result.ranked, activeSeries) : null;
+    const bestTime = plan && activeSeries ? findBestStartForVenue(plan, activeSeries, mode) : null;
+    const hasCleanerTime = !!bestTime && bestTime.savingsUg >= 1 && bestTime.bestStartMinute !== startMinute;
+
     return {
-      date: activeIndiaDay.date,
-      availableDates: cityForecasts.days.map((d) => ({ date: d.date, kind: 'forecast' as const })),
-      sourceLabel: `Live Open-Meteo CAMS · fetched ${istStamp(activeIndiaDay.fetchedAt).slice(11, 16)} IST`,
-      startMinute: plan.startMinute,
-      durationMinutes: plan.minutes.warmup + plan.minutes.batting + plan.minutes.fielding + plan.minutes.running,
-      activePoints: activeSeries?.points ?? [],
-      tempC: activeWeather ? activeWeather[0] : null,
-      activePlan: plan,
-      activeSeries,
-      activeSimulation,
-      activeCompare,
-      bestTime,
-      activeVenueName,
-      alreadyDefault: indiaDefault,
-      ...result,
-      alert,
+      activeDay, availableDates, startMinute, activeVenueName, mode,
+      date: activeDay?.date ?? today,
+      durationMinutes: Object.values(minutes).reduce((sum, value) => sum + value, 0),
+      activePlan: plan, activeSeries, activeSimulation, bestTime, hasCleanerTime,
+      weather: activeDay?.sites[selectedId]?.weather[Math.floor(startMinute / 60)],
+      ...result, alert,
     };
-  }, [
-    isBengaluru,
-    activeCity,
-    activeGround.name,
-    day,
-    state.plan,
-    state.mode,
-    state.days,
-    state.series,
-    recorded,
-    site,
-    totalMinutes,
-    simulation,
-    compare,
-    alreadyDefault,
-    captain.name,
-    cityForecasts.days,
-    indiaDate,
-    indiaVenueId,
-    indiaStartMinute,
-    indiaMinutes,
-    indiaOrder,
-  ]);
+  }, [activeCity, isBengaluru, state.days, state.plan, state.pinned, state.mode, cityForecasts.days,
+    cityForecasts.cityId, captain.name, today, indiaDate, indiaPinned, indiaVenueId, indiaStartMinute, indiaMinutes, indiaOrder]);
+
+  useEffect(() => {
+    const date = cityDashboardData.activeDay?.date;
+    if (isBengaluru && !state.pinned && date && date !== state.plan.date) {
+      dispatch({ type: 'APPLY_PLAN', plan: { ...planRef.current, date } });
+    }
+  }, [isBengaluru, state.pinned, state.plan.date, cityDashboardData.activeDay?.date, dispatch]);
+
+  const loadCity = !cityDashboardData.activeDay && (isBengaluru ? !state.offline
+    : !cityForecasts.error && (cityForecasts.loading || cityForecasts.cityId !== activeCity.id));
+  const cityError = cityDashboardData.activeDay || loadCity ? null
+    : isBengaluru ? 'No upcoming dates are available. Check the connection and try again.'
+      : cityForecasts.error ?? 'No upcoming dates are available.';
+  const windFromDeg = cityDashboardData.weather?.[5];
+  const mapGround = isBengaluru && windFromDeg !== undefined
+    ? { ...activeGround, map: { ...activeGround.map, windFromDeg } } : null;
+  useEffect(() => setMapHighlight(null), [cityDashboardData.activePlan?.groundId, cityDashboardData.date]);
+  const retryDates = () => {
+    if (!isBengaluru) {
+      setCityForecasts((prev) => ({ ...prev, retryNonce: prev.retryNonce + 1 }));
+    } else {
+      window.dispatchEvent(new Event('online'));
+    }
+  };
+
   if (loading)
     return (
       <main aria-busy="true" className="shared-load">
@@ -758,14 +516,14 @@ export function AppShell() {
     <div className="caw-app-root" data-slot="app-shell">
       <CursorEffects />
       <LightingProvider startMinute={cityDashboardData.startMinute}>
-        <HazeStage windFromDeg={weather[5]} />
+        <HazeStage windFromDeg={windFromDeg} />
         <div className="caw-foreground" ref={fgRef}>
           <Header
-            ground={isBengaluru ? activeGround.name : (cityDashboardData.current?.name ?? activeCity.name)}
+            ground={cityDashboardData.activeVenueName}
             date={cityDashboardData.date}
             time={istClock(cityDashboardData.startMinute)}
-            mass={formatUg(cityDashboardData.current?.totalUg ?? simulation.totalUg)}
-            onReset={handleReset}
+            mass={cityDashboardData.current ? formatUg(cityDashboardData.current.totalUg) : null}
+            onReset={handleActiveReset}
             offline={state.offline}
             onOpenGuide={handleOpenGuide}
             onOpenDetails={handleOpenDetails}
@@ -776,26 +534,25 @@ export function AppShell() {
                 {state.sharedNotice}
               </p>
             )}
-            {isBengaluru && state.alerts.length > 0 && <Alerts alerts={state.alerts} />}
+            {isBengaluru && cityDashboardData.activeDay && state.alerts.length > 0 && <Alerts alerts={state.alerts} />}
 
             <div id="setup-rail" className="setup">
               <SafeGroundsDashboard
                 captainName={captain.name}
                 city={activeCity}
                 date={cityDashboardData.date}
-                sourceLabel={cityDashboardData.sourceLabel}
-                loadingCity={!isBengaluru && cityForecasts.loading}
-                cityError={!isBengaluru ? cityForecasts.error : null}
+                loadingCity={loadCity}
+                cityError={cityError}
                 availableDates={cityDashboardData.availableDates}
                 startMinute={cityDashboardData.startMinute}
                 durationMinutes={cityDashboardData.durationMinutes}
-                activePoints={cityDashboardData.activePoints}
+                activePoints={cityDashboardData.activeSeries?.points ?? []}
                 ranked={cityDashboardData.ranked}
                 safeCount={cityDashboardData.safeCount}
                 current={cityDashboardData.current}
                 alert={cityDashboardData.alert}
                 limitMessage={isBengaluru ? state.limitMessage : indiaLimitMessage}
-                tempC={cityDashboardData.tempC}
+                tempC={cityDashboardData.weather?.[0]}
                 trainingLineup={
                   cityDashboardData.activePlan &&
                   cityDashboardData.activeSeries &&
@@ -805,7 +562,7 @@ export function AppShell() {
                       plan={cityDashboardData.activePlan}
                       series={cityDashboardData.activeSeries}
                       simulation={cityDashboardData.activeSimulation}
-                      alreadyDefault={cityDashboardData.alreadyDefault}
+                      alreadyDefault={isBengaluru && alreadyDefault}
                       limitMessage={isBengaluru ? state.limitMessage : indiaLimitMessage}
                       onReset={handleActiveReset}
                       onMinutes={handleActiveMinutes}
@@ -821,226 +578,75 @@ export function AppShell() {
                 onOpenCityDrawer={() => setCityDrawerOpen(true)}
                 onOpenClockPicker={() => setOnboardingMode('time')}
                 onEditProfile={() => setOnboardingMode('identity')}
-                onRetryCity={() =>
-                  setCityForecasts((prev) => ({ ...prev, retryNonce: prev.retryNonce + 1 }))
-                }
-                onSwitchToBengaluru={() => handlePickCity(INDIA_CITIES[0]!)}
+                onRetryCity={retryDates}
               />
             </div>
 
-            {cityDashboardData.activeSimulation && cityDashboardData.activeCompare && (
-              <section id="cleaner-hour" className="setup cleaner-hour-section" aria-label="Same training, cleaner hour">
-                <div className="hero">
-                  <div className="hero-copy">
-                    <h1>
-                      Same training. <b>Cleaner hour.</b>
-                    </h1>
-                    <div
-                      className="numbers"
-                      role="group"
-                      aria-label={
-                        istClock(cityDashboardData.startMinute) +
-                        ' IST, ' +
-                        formatUg(cityDashboardData.activeSimulation.totalUg) +
-                        ' micrograms estimated PM2.5 inhalation'
-                      }
-                    >
-                      <div>
-                        <span>Start time · {cityDashboardData.activeVenueName}</span>
-                        <strong data-start-clock data-testid="start-time-readout">
-                          {istClock(cityDashboardData.startMinute)} <small>IST</small>
-                        </strong>
-                        <span>
-                          {cityDashboardData.durationMinutes} min · {state.mode === 'quick' ? 'Quick' : 'Hourly'}
-                        </span>
-                      </div>
-                      <div>
-                        <span>Estimated PM2.5 inhaled</span>
-                        <strong data-testid="kpi-total-ug">
-                          {formatUg(cityDashboardData.activeSimulation.totalUg)} <small>µg</small>
-                        </strong>
-                        <span>
-                          {isBengaluru && recorded ? 'Monitor proxy' : 'Regional forecast'} · estimate
-                        </span>
-                      </div>
-                    </div>
-                    <ModeToggle mode={state.mode} onChange={handleSetMode} />
-                  </div>
-                  <StadiumArtwork />
+            {cityDashboardData.bestTime && cityDashboardData.durationMinutes > 0 && (
+              <section id="cleaner-hour" className="venue-best-time-card" data-slot="venue-best-time" aria-labelledby="cleaner-hour-title">
+                <div className="vbt-copy">
+                  <h2 id="cleaner-hour-title">Same training. Cleaner hour.</h2>
+                  <strong>
+                    {cityDashboardData.activeVenueName} · {istClock(cityDashboardData.hasCleanerTime
+                      ? cityDashboardData.bestTime.bestStartMinute : cityDashboardData.startMinute)} IST
+                  </strong>
+                  <p>{cityDashboardData.hasCleanerTime
+                    ? `About ${formatUg(cityDashboardData.bestTime.savingsUg)} µg less PM2.5 inhaled (${cityDashboardData.bestTime.savingsPct}% lower) with the same drills.`
+                    : 'Your selected start is already among the lowest-exposure times for these drills.'}</p>
                 </div>
-
-                {cityDashboardData.bestTime && (
-                  <div
-                    className="venue-best-time-card"
-                    data-slot="venue-best-time"
-                    aria-label="Cleanest practice window for selected ground"
-                  >
-                    <div className="vbt-copy">
-                      <span className="co-eyebrow">Best time without changing venues · {cityDashboardData.activeVenueName}</span>
-                      {cityDashboardData.bestTime.savingsUg >= 1 &&
-                      cityDashboardData.bestTime.bestStartMinute !== cityDashboardData.startMinute ? (
-                        <>
-                          <strong>
-                            {istClock(cityDashboardData.bestTime.bestStartMinute)} IST is cleaner at{' '}
-                            {cityDashboardData.activeVenueName} today
-                          </strong>
-                          <p>
-                            Keeping the exact same venue and drills but starting at{' '}
-                            <b>{istClock(cityDashboardData.bestTime.bestStartMinute)} IST</b> lowers inhaled dust to{' '}
-                            <b>{formatUg(cityDashboardData.bestTime.bestTotalUg)} µg</b> (
-                            {cityDashboardData.bestTime.bestRiskPct}% risk · Score{' '}
-                            {cityDashboardData.bestTime.bestScore}/100) — saving{' '}
-                            <b>
-                              {formatUg(cityDashboardData.bestTime.savingsUg)} µg (
-                              {cityDashboardData.bestTime.savingsPct}% less pollution)
-                            </b>{' '}
-                            vs {istClock(cityDashboardData.startMinute)} IST.
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <strong>
-                            {istClock(cityDashboardData.startMinute)} IST is already the cleanest slot at{' '}
-                            {cityDashboardData.activeVenueName}
-                          </strong>
-                          <p>
-                            Staying on this ground right now keeps dose near its lowest daily window (~
-                            <b>{formatUg(cityDashboardData.bestTime.currentTotalUg)} µg</b> · Score{' '}
-                            {cityDashboardData.bestTime.bestScore}/100).
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    {cityDashboardData.bestTime.savingsUg >= 1 &&
-                      cityDashboardData.bestTime.bestStartMinute !== cityDashboardData.startMinute && (
-                        <button
-                          type="button"
-                          className="co-btn-primary vbt-apply-btn"
-                          onClick={() => handleDashboardStart(cityDashboardData.bestTime!.bestStartMinute)}
-                        >
-                          Switch to {istClock(cityDashboardData.bestTime.bestStartMinute)} IST at this ground →
-                        </button>
-                      )}
-                  </div>
+                {cityDashboardData.hasCleanerTime && (
+                  <button type="button" className="co-btn-primary vbt-apply-btn"
+                    onClick={() => handleDashboardStart(cityDashboardData.bestTime!.bestStartMinute)}>
+                    Jump to {istClock(cityDashboardData.bestTime.bestStartMinute)} IST
+                  </button>
                 )}
-
-                <CompareWindows
-                  compare={cityDashboardData.activeCompare}
-                  mass={cityDashboardData.activeSimulation.totalUg}
-                  selectedStartMinute={cityDashboardData.startMinute}
-                  empty={!cityDashboardData.durationMinutes}
-                  onSelectStart={handleDashboardStart}
-                />
               </section>
             )}
 
-            <div className="details-toggle-bar">
-              <div>
-                <strong>Detailed replay, science evidence &amp; share ticket</strong>
-                <small>
-                  {isBengaluru
-                    ? 'Recorded rise replay, LightGBM accuracy check, surrounding pollution map & PNG share ticket.'
-                    : 'Bengaluru recorded archive tools (Quick vs Hourly replay, LightGBM check & evidence tables).'}
-                </small>
-              </div>
-              <button
-                type="button"
-                className="co-btn-secondary"
-                aria-expanded={showDetails}
-                onClick={() => setShowDetails((prev) => !prev)}
-              >
-                {showDetails ? 'Hide details ▲' : 'Show details ▼'}
-              </button>
-            </div>
-
-            {showDetails && (
-              <div className="details-section">
-                <section className="setup" aria-label="Bengaluru detailed setup">
-                  <DataPicker
-                    groundsList={state.grounds}
-                    days={state.days}
-                    day={day}
-                    groundId={state.plan.groundId}
-                    date={state.plan.date}
-                    evidence={state.series.evidence}
-                    onSelectGround={handleSelectGround}
-                    onSelectDate={handleSelectDate}
-                  />
-                </section>
-                <CaptainBrief simulation={deferredSimulation} offline={state.offline || !!state.pinned}>
-                  {deferredSimulation.totalMinutes > 0 && (
-                    <p className="method-note">
-                      {commentary(
-                        valueAt(deferredSeries, deferredSimulation.startMinute),
-                        valueAt(deferredSeries, deferredSimulation.endMinute),
-                        deferredQuick.totalUg,
-                        deferredHourly.totalUg,
-                      )}{' '}
-                      Quick gives {formatUg(deferredQuick.totalUg)} µg and hour by hour gives{' '}
-                      {formatUg(deferredHourly.totalUg)} µg.
-                      {recorded && ' The readings do not establish a cause.'}
-                    </p>
-                  )}
-                  <div className="replay-action">
-                    <button className="co-btn-primary" onClick={handleShowSpike}>
-                      Replay a recorded rise
-                    </button>
-                    <small>Loads St. John’s · 8 Nov 2026 · 18:00 IST · default 120 min</small>
-                  </div>
-                </CaptainBrief>
-                <RecordedRiseReplay
-                  key={day.date + ':' + day.fetchedAt + ':' + (replay?.version ?? 0)}
-                  quick={deferredQuick}
-                  hourly={deferredHourly}
-                  series={deferredSeries}
-                  autoPlay={autoPlay}
-                />
-                <Matchup key={day.date} day={day} simulation={deferredHourly} />
-                <div id="evidence">
-                  <h2>Pitch report</h2>
-                  <div className="caw-split-grid">
-                    <EvidencePanel evidence={deferredSeries.evidence} highlightedNote={mapHighlight} />
-                    <EnvironmentMap
-                      key={activeGround.id}
-                      ground={mapGround}
-                      onSelectSource={setMapHighlight}
-                    />
-                    <Weather
-                      groundId={deferredPlan.groundId}
-                      weather={weather}
-                      hour={Math.floor(deferredPlan.startMinute / 60)}
-                    />
-                    <ModelCheck day={day} simulation={deferredHourly} />
-                    <UncertaintyBand hourlySimulation={deferredHourly} />
-                    <HowItsCalculated simulation={deferredSimulation} />
-                  </div>
-                  <details>
-                    <summary>Hourly PM2.5 profile · {day.date}</summary>
-                    <div className="table-scroll" tabIndex={0}>
-                      <table>
-                        <caption>Practice start rail data</caption>
-                        <thead>
-                          <tr>
-                            <th>IST</th>
-                            <th>PM2.5 (µg/m³)</th>
-                          </tr>
-                        </thead>
-                        <tbody>{hourlyRows}</tbody>
-                      </table>
-                    </div>
-                  </details>
+            {cityDashboardData.activeDay && cityDashboardData.activeSimulation && cityDashboardData.activePlan && (
+              <>
+                <div id="evidence" className="details-toggle-bar">
+                  <strong>Pitch evidence</strong>
+                  <button type="button" className="co-btn-secondary" aria-expanded={showDetails}
+                    aria-controls="pitch-evidence" onClick={() => setShowDetails((prev) => !prev)}>
+                    {showDetails ? 'Hide evidence' : 'Show evidence'}
+                  </button>
                 </div>
+                {showDetails && (
+                  <div id="pitch-evidence" className="details-section">
+                    <div className="caw-split-grid">
+                      <EvidencePanel simulation={cityDashboardData.activeSimulation}
+                        groundName={cityDashboardData.activeVenueName} highlightedNote={mapHighlight} />
+                      {mapGround && <EnvironmentMap key={mapGround.id} ground={mapGround} onSelectSource={setMapHighlight} />}
+                      <HowItsCalculated simulation={cityDashboardData.activeSimulation} />
+                    </div>
+                    {cityDashboardData.activeDay.kind === 'forecast' && (
+                      <details>
+                        <summary>Nearby monitor cross-check</summary>
+                        <p>
+                          In a held-out evaluation, the monitor model’s 80% ranges covered 80.7% of
+                          2,709 readings. It abstained on all 2,050 ground pairs. The ground ranking above
+                          uses the regional session-dose calculation, and this check indicates when
+                          nearby monitors provide enough evidence for an hourly comparison.{' '}
+                          <a href="https://github.com/GokulR-Codes/Clear-Over/blob/main/docs/EVIDENCE.md">Evaluation results</a>
+                        </p>
+                        <GroundComparisonPanel city={activeCity} venue={cityDashboardData.activePlan.groundId}
+                          date={cityDashboardData.date} start={cityDashboardData.startMinute} />
+                      </details>
+                    )}
+                  </div>
+                )}
                 <SaveShare
-                  key={day.date + ':' + day.fetchedAt}
-                  fetchedAt={day.fetchedAt}
-                  ground={activeGround}
-                  plan={deferredPlan}
-                  mode={state.mode}
-                  simulation={deferredSimulation}
-                  offline={state.offline}
+                  key={activeCity.id + ':' + cityDashboardData.date + ':' + cityDashboardData.activeDay.fetchedAt}
+                  fetchedAt={cityDashboardData.activeDay.fetchedAt}
+                  ground={{ name: cityDashboardData.activeVenueName }}
+                  plan={cityDashboardData.activePlan}
+                  mode={cityDashboardData.mode}
+                  simulation={cityDashboardData.activeSimulation}
+                  offline={isBengaluru && state.offline}
                   onOffline={handleOffline}
                 />
-              </div>
+              </>
             )}
           </main>
           <Footer />
@@ -1056,6 +662,7 @@ export function AppShell() {
           <CaptainOnboarding
             initialProfile={{
               ...captain,
+              cityId: activeCity.id,
               startMinute: cityDashboardData.startMinute,
             }}
             initialStep={onboardingMode}

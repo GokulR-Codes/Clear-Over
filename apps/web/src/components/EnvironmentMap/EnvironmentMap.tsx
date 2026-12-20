@@ -5,155 +5,71 @@ import './EnvironmentMap.css';
 
 interface EnvironmentMapProps {
   ground: Ground;
-  onSelectSource: (label: string) => void;
+  onSelectSource: (label: string | null) => void;
 }
 
 export const EnvironmentMap = memo(function EnvironmentMap({ ground, onSelectSource }: EnvironmentMapProps) {
-  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { map } = ground;
   const windText = `Wind from ${windDirectionLabel(map.windFromDeg)}`;
+  const features = [
+    ...map.stations.map((station) => ({ ...station, name: station.name, category: 'Monitor', kind: 'station' })),
+    ...map.sources.map((source) => ({ ...source, name: source.label, category: source.kind, kind: 'source' })),
+  ];
 
   return (
     <section className="co-panel" aria-labelledby="env-map-heading" data-slot="environment-map">
       <div className="caw-map-header">
         <div>
-          <span className="co-eyebrow">Pitch report</span>
-          <h2 id="env-map-heading">Schematic surroundings</h2>
+          <h2 id="env-map-heading">Around the ground</h2>
+          <p>{ground.name}</p>
         </div>
-        <span className="caw-wind-pill co-mono" data-slot="map-wind-label">
-          {windText}
-        </span>
+        <span className="caw-wind-pill co-mono" data-slot="map-wind-label">{windText}</span>
       </div>
       <div className="caw-map-frame">
-        <svg
-          viewBox="0 0 100 100"
-          role="group"
-          aria-label={`Schematic map of ${ground.name}. ${windText}`}
-          className="caw-map-svg"
-        >
+        <svg viewBox="0 0 100 100" role="img" aria-label={`Schematic of ${ground.name}. ${windText}`}
+          className="caw-map-svg">
           {map.roads.map((road) => (
-            <polyline
-              key={road.id}
-              points={road.points.map(([x, y]) => `${x},${y}`).join(' ')}
-              fill="none"
-              stroke="#2C3E4F"
-              strokeWidth="0.65"
-              strokeLinecap="round"
-            />
+            <polyline key={road.id} points={road.points.map(([x, y]) => `${x},${y}`).join(' ')}
+              fill="none" stroke="#506679" strokeWidth="0.75" strokeLinecap="round" />
           ))}
-          <g transform={`translate(88, 12) rotate(${map.windFromDeg + 180})`}>
-            <line x1="0" y1="6" x2="0" y2="-6" stroke="#C8FF3D" strokeWidth="1.6" />
-            <polygon points="0,-8 -3,-3 3,-3" fill="#C8FF3D" />
+          <g transform={`translate(88, 12) rotate(${map.windFromDeg + 180})`} fill="#C8FF3D">
+            <line x1="0" y1="5" x2="0" y2="-4" stroke="currentColor" strokeWidth="1.2" />
+            <polygon points="0,-6 -2.3,-2 2.3,-2" />
           </g>
-          <circle
-            cx={map.ground.x}
-            cy={map.ground.y}
-            r="6"
-            fill="rgba(57, 245, 181, 0.2)"
-            stroke="#39F5B5"
-            strokeWidth="1.2"
-          />
-          <circle cx={map.ground.x} cy={map.ground.y} r="2.2" fill="#39F5B5" />
-          <text
-            x={map.ground.x}
-            y={map.ground.y + 11}
-            textAnchor="middle"
-            fontSize="4.2"
-            fill="#F4F7F2"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            Ground
-          </text>
-          {map.stations.map((st) => (
-            <g
-              key={st.id}
-              role="button"
-              tabIndex={0}
-              className="caw-map-node"
-              aria-label={`Station: ${st.name}`}
-              onClick={() => {
-                setSelectedLabel(`Station: ${st.name}`);
-                onSelectSource(`Station: ${st.name}`);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedLabel(`Station: ${st.name}`);
-                  onSelectSource(`Station: ${st.name}`);
-                }
-              }}
-            >
-              <circle cx={st.x} cy={st.y} r="9.5" fill="transparent" />
-              <rect
-                x={st.x - 3}
-                y={st.y - 3}
-                width="6"
-                height="6"
-                fill="rgba(124, 156, 255, 0.2)"
-                stroke="#7C9CFF"
-                strokeWidth="1.2"
-              />
-              <text
-                x={st.x}
-                y={st.y + 8}
-                textAnchor="middle"
-                fontSize="3.8"
-                fill="#7C9CFF"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                Station
-              </text>
-            </g>
-          ))}
-          {map.sources.map((src) => (
-            <g
-              key={src.id}
-              role="button"
-              tabIndex={0}
-              className="caw-map-node"
-              aria-label={`${src.kind} · ${src.label}`}
-              onClick={() => {
-                setSelectedLabel(`${src.label} (${src.kind})`);
-                onSelectSource(`${src.label} (${src.kind})`);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedLabel(`${src.label} (${src.kind})`);
-                  onSelectSource(`${src.label} (${src.kind})`);
-                }
-              }}
-            >
-              <circle cx={src.x} cy={src.y} r="9.5" fill="transparent" />
-              <polygon
-                points={`${src.x},${src.y - 4} ${src.x - 4},${src.y + 3} ${src.x + 4},${src.y + 3}`}
-                fill={src.kind === 'burning' ? 'rgba(255, 77, 61, 0.25)' : 'rgba(255, 176, 32, 0.2)'}
-                stroke={src.kind === 'burning' ? '#FF4D3D' : '#FFB020'}
-                strokeWidth="1.2"
-              />
-              <text
-                x={src.x}
-                y={src.y + 8}
-                textAnchor="middle"
-                fontSize="3.8"
-                fill="#FFB020"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                {src.kind}
-              </text>
+          <circle cx={map.ground.x} cy={map.ground.y} r="5" fill="#173C39" stroke="#39F5B5" />
+          <circle cx={map.ground.x} cy={map.ground.y} r="1.2" fill="#39F5B5" />
+          {[...features].sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId)).map((item) => (
+            <g key={item.id} transform={`translate(${item.x}, ${item.y})`}
+              className={`caw-map-marker is-${item.kind}${selectedId === item.id ? ' is-active' : ''}`}>
+              {selectedId === item.id && <circle r="5.5" fill="none" stroke="#F4F7F2" strokeWidth="0.8" />}
+              {item.kind === 'station' ? <rect x="-2" y="-2" width="4" height="4" />
+                : <polygon points="0,-2.8 -2.5,2.2 2.5,2.2" />}
             </g>
           ))}
         </svg>
+        <span className="caw-map-north" aria-hidden="true">N ↑</span>
       </div>
+      <ul className="caw-map-key" aria-label="Map features">
+        <li><span className="caw-map-swatch is-ground" aria-hidden="true" />Ground</li>
+        {features.map((item) => (
+          <li key={item.id}>
+            <button type="button" aria-pressed={selectedId === item.id}
+              onClick={() => {
+                const next = selectedId === item.id ? null : item.id;
+                setSelectedId(next);
+                onSelectSource(next ? `${item.name} (${item.category})` : null);
+              }}>
+              <span className={`caw-map-swatch is-${item.kind}`} aria-hidden="true" />
+              <span><small>{item.category}</small>{item.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <p className="caw-map-caption">
-        © OpenStreetMap contributors · ODbL. Roads and land use indicate context only. No emissions or
-        traffic counts were measured.
+        Roads and land use provide context. The map has no measured emissions or traffic counts.{' '}
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
       </p>
-      {selectedLabel && (
-        <p className="caw-map-caption" data-slot="map-caption">
-          Selected: <strong>{selectedLabel}</strong>
-        </p>
-      )}
     </section>
   );
 });

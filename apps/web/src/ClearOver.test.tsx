@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
-import { grounds, snapshots, seriesFor } from '@cleanair/forecast';
+import { grounds, latestRecorded, snapshots, seriesFor } from '@cleanair/forecast';
 import { defaultPlan, simulate, compareWindows } from './lib/engineAdapter';
 import { appReducer, createInitialState } from './state/store';
-import { eligible, complete, soundPreference } from './components/OpeningSequence/IntroStateMachine';
+import { eligible, complete } from './components/OpeningSequence/IntroStateMachine';
 import { at, commentary, RecordedRiseReplay } from './components/RecordedRiseReplay/RecordedRiseReplay';
 import { CompareWindows, delta } from './components/CompareWindows/CompareWindows';
 import { rotation } from './components/BallRailMarker/BallRailMarker';
@@ -21,14 +21,11 @@ afterEach(() => {
 });
 
 describe('entry and recovery', () => {
-  it('remembers completion across visits, isolates sound and bypasses shared routes', () => {
+  it('remembers completion across visits and bypasses shared routes', () => {
     expect(eligible()).toBe(true);
-    soundPreference(true);
     complete(true);
     expect(sessionStorage.getItem('co_intro_seen_v1')).toBe('1');
-    expect(soundPreference()).toBe(true);
     sessionStorage.clear();
-    expect(soundPreference()).toBe(false);
     expect(eligible()).toBe(false);
     localStorage.clear();
     history.replaceState({}, '', '/p/abc');
@@ -81,7 +78,7 @@ describe('entry and recovery', () => {
   });
 });
 describe('cricket controls', () => {
-  const state = createInitialState();
+  const state = createInitialState(latestRecorded);
   const sim = simulate(state.plan, state.series, 'quick');
   it('avoids dividing by zero or invalid readings', () => {
     expect(delta(5, 0)).toBe('—');
@@ -140,7 +137,7 @@ describe('cricket controls', () => {
   it('exports absolute mass, time, credit and limitations, with bounded tilt', () => {
     const text = ticketText(grounds[0]!, sim);
     expect(text.number).toBe('340.3 µg');
-    expect(text.date).toContain('14:00 IST');
+    expect(text.time).toBe('14:00 IST');
     expect(text.source).toMatch(/OpenAQ/);
     expect(text.caveat).toMatch(/Illustrative/);
     expect([tilt(20), tilt(-20), tilt(0)]).toEqual([4, -4, 0]);

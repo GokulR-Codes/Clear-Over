@@ -1,13 +1,10 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import type { AudioController } from './AudioController';
 
 export function DeliveryAnimation({
   video,
-  audio,
   finish,
 }: {
   video: RefObject<HTMLVideoElement>;
-  audio: AudioController;
   finish: (failed?: boolean) => void;
 }) {
   const film = useRef<HTMLDivElement>(null);
@@ -74,19 +71,14 @@ export function DeliveryAnimation({
     const play = () => {
       clearTimeout(timer);
       timer = window.setTimeout(fail, 7200);
-      audio.sync(media.currentTime);
       cancelAnimationFrame(raf);
       tick();
-    };
-    const wait = () => {
-      audio.sync(-1);
     };
     const end = () => {
       cancelAnimationFrame(raf);
       finish();
     };
     media.addEventListener('playing', play);
-    media.addEventListener('waiting', wait);
     media.addEventListener('error', fail);
     media.addEventListener('ended', end);
     const orient = innerHeight > innerWidth ? 'portrait' : 'desktop';
@@ -103,14 +95,13 @@ export function DeliveryAnimation({
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       media.removeEventListener('playing', play);
-      media.removeEventListener('waiting', wait);
       media.removeEventListener('error', fail);
       media.removeEventListener('ended', end);
       media.pause();
       media.removeAttribute('src');
       media.load();
     };
-  }, [video, audio, finish]);
+  }, [video, finish]);
   return (
     <>
       <div ref={film} className="delivery-film">

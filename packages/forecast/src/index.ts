@@ -38,7 +38,7 @@ export function rise(pm: number[]) {
 export function seriesFor(id: string, day: Day): ConcentrationSeries {
   const g = grounds.find((v) => v.id === id);
   const site = day.sites[id];
-  if (!g || !site) throw Error('No data for this ground and day');
+  if (!site || (!g && day.kind === 'recorded')) throw Error('No data for this ground and day');
   validateSite(site);
   const recorded = day.kind === 'recorded';
   const event = recorded && rise(site.pm25);
@@ -50,12 +50,12 @@ export function seriesFor(id: string, day: Day): ConcentrationSeries {
           Math.max(...site.counts!) +
           ' readings per hour. Each point represents the hour starting at its label.',
         'OpenAQ location ' +
-          g.station.id +
+          g!.station.id +
           '. Distance is from the mapped ground centre. Quality refers to a historical proxy.',
       ]
     : [
         'CAMS Global via Open-Meteo · grid ' +
-          site.grid!.map((x) => x.toFixed(2)).join(', ') +
+          (site.grid?.map((x) => x.toFixed(2)).join(', ') ?? 'unavailable') +
           '. Nearby grounds can share the same grid value.',
         'All hours use model output, including earlier hours on this date.',
       ];
@@ -78,9 +78,9 @@ export function seriesFor(id: string, day: Day): ConcentrationSeries {
       source: recorded
         ? 'CPCB / KSPCB via OpenAQ · recorded hourly PM2.5'
         : 'CAMS Global via Open-Meteo · regional PM2.5 forecast',
-      quality: recorded ? (g.km <= 3 ? 'sensor-near' : g.km <= 15 ? 'sensor-far' : 'unknown') : 'unknown',
-      stationName: recorded ? g.station.name : null,
-      stationDistanceKm: recorded ? g.km : null,
+      quality: recorded ? (g!.km <= 3 ? 'sensor-near' : g!.km <= 15 ? 'sensor-far' : 'unknown') : 'unknown',
+      stationName: recorded ? g!.station.name : null,
+      stationDistanceKm: recorded ? g!.km : null,
       observedAt: recorded ? site.observedAt! : null,
       fetchedAt: istStamp(day.fetchedAt),
       version: Date.parse(day.fetchedAt),

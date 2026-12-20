@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { OpeningSequence } from '../OpeningSequence/OpeningSequence';
 import { setMotionOverride } from '../../lib/motion';
 import { Header } from './Header';
@@ -14,17 +14,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Header sound control & session reduced-motion override', () => {
-  it('syncs persistent Header sound toggle and surfaces blocked autoplay status cleanly', async () => {
+describe('Header and intro motion', () => {
+  it('shows the intro without sound controls or audio setup', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
-    vi.stubGlobal(
-      'AudioContext',
-      class {
-        state = 'suspended';
-        resume = vi.fn().mockRejectedValue(new Error('NotAllowedError'));
-        close = vi.fn().mockResolvedValue(undefined);
-      },
-    );
+    const audioContext = vi.fn();
+    vi.stubGlobal('AudioContext', audioContext);
 
     render(
       <OpeningSequence>
@@ -40,25 +34,9 @@ describe('Header sound control & session reduced-motion override', () => {
       </OpeningSequence>,
     );
 
-    const soundBtn = document.querySelector<HTMLButtonElement>('[data-slot="sound-toggle"]')!;
-    expect(soundBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(soundBtn.getAttribute('data-sound')).toBe('on');
-    expect(soundBtn.textContent).toContain('Sound ON');
-
-    // Blocked browser audio reports status without turning off required sound preference
-    fireEvent.click(soundBtn);
-    await waitFor(() =>
-      expect(document.body.textContent).toContain('Sound blocked by browser settings'),
-    );
-    expect(soundBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(sessionStorage.getItem('co_intro_sound_v1')).toBe('1');
-
-    // Entrance enters straight into the opening video/poster with zero buttons inside .co-intro
     expect(document.querySelector('.co-intro')).toBeTruthy();
-    expect(document.querySelectorAll('.co-intro button')).toHaveLength(0);
-    expect(screen.queryByRole('button', { name: /Enter with sound/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Skip intro/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Mute sound/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /sound/i })).toBeNull();
+    expect(audioContext).not.toHaveBeenCalled();
   });
 
   it('provides a session-scoped Enable motion override when OS prefers-reduced-motion: reduce', () => {

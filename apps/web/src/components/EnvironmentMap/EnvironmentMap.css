@@ -5,7 +5,7 @@
   gap: 0.75rem;
   flex-wrap: wrap;
 }
-
+.caw-map-header p { margin: 0.25rem 0 0; color: var(--muted); }
 .caw-wind-pill {
   font-size: 0.72rem;
   color: var(--beam);
@@ -14,30 +14,34 @@
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-pill);
 }
-
 .caw-map-frame {
+  position: relative;
   margin-top: 0.75rem;
-  background: var(--ink-deep);
+  background: radial-gradient(ellipse, #162937, #09131c 75%);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.5rem;
+  border-radius: 10px;
+}
+.caw-map-svg { display: block; width: 100%; height: 15rem; color: var(--beam); }
+.caw-map-north { position: absolute; top: 0.6rem; left: 0.8rem; color: var(--muted); font: 700 12px var(--font-mono); }
+.caw-map-marker { stroke: #0b1a26; stroke-width: 0.7; }
+.caw-map-marker.is-station { fill: #a4baff; }
+.caw-map-marker.is-source { fill: var(--haze); }
+.caw-map-key { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 6px; }
+.caw-map-key > li:first-child, .caw-map-key button {
   display: flex;
-  justify-content: center;
-}
-
-.caw-map-svg {
+  align-items: center;
+  gap: 0.7rem;
   width: 100%;
-  max-width: 24rem;
-  height: auto;
-  display: block;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #111f2b;
 }
-
-.caw-map-node {
-  cursor: pointer;
-}
-
-.caw-map-caption {
-  margin-top: 0.65rem;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
+.caw-map-key button[aria-pressed="true"] { border-color: var(--beam); }
+.caw-map-key small { display: block; color: var(--muted); text-transform: capitalize; }
+.caw-map-swatch { flex: 0 0 0.8rem; height: 0.8rem; }
+.caw-map-swatch.is-ground { border-radius: 50%; background: var(--clear); }
+.caw-map-swatch.is-station { background: #a4baff; }
+.caw-map-swatch.is-source { background: var(--haze); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.caw-map-caption { margin-top: 0.65rem; font-size: 0.84rem; color: var(--muted); }

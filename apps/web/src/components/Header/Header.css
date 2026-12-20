@@ -57,14 +57,8 @@
   padding: 0 16px;
   font-weight: 600;
 }
-.mast .sound-toggle {
-  gap: 6px;
-}
-.mast .sound-toggle[aria-pressed='true'] {
-  border-color: var(--beam);
-  color: var(--beam);
-  background: rgba(200, 255, 61, 0.08);
-}
+
+
 .mast button:hover {
   border-color: var(--beam);
 }
@@ -105,9 +99,7 @@
     padding: 0 11px;
     font-size: 13px;
   }
-  .mast .sound-toggle {
-    padding: 0 10px;
-  }
+
   [data-compact='true'] :is(.brand, .mast-actions) {
     display: none;
   }
@@ -146,19 +138,8 @@
     padding: 0 10px;
     font-size: 12.5px;
   }
-  .mast .sound-toggle {
-    padding: 0;
-    width: 44px;
-    justify-content: center;
-  }
-  .mast .sound-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
+
+
 }
 @media (max-height: 400px) {
   .caw-header {

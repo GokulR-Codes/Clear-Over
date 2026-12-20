@@ -25,20 +25,8 @@
   font-size: 0.84rem;
 }
 
-.caw-evidence-cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-  margin-top: 0.9rem;
-}
-
-.caw-evidence-cols ul {
-  margin: 0.35rem 0 0;
-  padding-left: 1.2rem;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-
-.caw-missing-list li::marker {
-  color: var(--smog);
-}
+.caw-evidence-result { margin: 0; font-size: 1rem; }
+.caw-evidence-result strong { color: var(--beam); }
+.caw-evidence-grid > div { padding: 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+.caw-evidence-grid dt { margin-bottom: 0.35rem; }
+.caw-evidence-grid a { color: var(--beam); }

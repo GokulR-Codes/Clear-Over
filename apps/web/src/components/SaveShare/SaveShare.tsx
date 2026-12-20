@@ -7,7 +7,7 @@ import './SaveShare.css';
 
 interface Props {
   fetchedAt: string;
-  ground: Ground;
+  ground: Pick<Ground, 'name'>;
   plan: Plan;
   mode: EstimationMode;
   simulation: SimulationResult;
@@ -40,13 +40,6 @@ export const SaveShare = memo(function SaveShare({
     last.current = undefined;
     if (canvas.current) canvas.current.style.transform = '';
   }
-  function paint() {
-    return ticketFonts().then((loaded) => {
-      if (!canvas.current) return;
-      setFallback(!loaded);
-      drawTicket(canvas.current, text, loaded);
-    });
-  }
   useEffect(() => {
     pending.current?.abort();
     setSaving(false);
@@ -54,11 +47,16 @@ export const SaveShare = memo(function SaveShare({
     setMessage('');
   }, [text]);
   useEffect(() => {
+    let cancelled = false;
     const schedulePaint = () => {
       clearTimeout(paintTimer.current);
       paintTimer.current = window.setTimeout(() => {
-        void paint().catch(() => {
-          setMessage('Ticket preview unavailable. Try Download PNG.');
+        void ticketFonts().then((loaded) => {
+          if (cancelled || !canvas.current) return;
+          setFallback(!loaded);
+          drawTicket(canvas.current, text, loaded);
+        }).catch(() => {
+          if (!cancelled) setMessage('Ticket preview unavailable. Try Download PNG.');
         });
       }, 160);
     };
@@ -87,6 +85,7 @@ export const SaveShare = memo(function SaveShare({
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', reset);
     return () => {
+      cancelled = true;
       observer?.disconnect();
       clearTimeout(paintTimer.current);
       clearTimeout(timer.current);
@@ -118,9 +117,9 @@ export const SaveShare = memo(function SaveShare({
   }
   async function download() {
     try {
-      await paint();
-      if (!canvas.current) return;
-      const blob = await renderShareCard(canvas.current);
+      const preview = document.createElement('canvas');
+      drawTicket(preview, text, await ticketFonts());
+      const blob = await renderShareCard(preview);
       if (!blob) throw Error();
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -167,7 +166,9 @@ export const SaveShare = memo(function SaveShare({
         <span className="co-eyebrow">Practice ticket</span>
         <h2>Save and share</h2>
         <p>
-          {text.session} · {text.number}
+          <strong>{text.ground}</strong><br />
+          {text.date} · {text.time}<br />
+          {text.session} · {text.number} estimated PM2.5
         </p>
         <p>
           {text.source}. {text.caveat}

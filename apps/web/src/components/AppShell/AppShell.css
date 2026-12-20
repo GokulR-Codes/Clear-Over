@@ -297,12 +297,6 @@
   }
 }
 
-@supports (content-visibility: auto) {
-  .caw-shell > :is(#evidence, .caw-match, #ticket) {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 560px;
-  }
-  .caw-shell > #evidence {
-    contain-intrinsic-block-size: auto 1300px;
-  }
+#evidence, #ticket, #drills {
+  scroll-margin-top: 90px;
 }

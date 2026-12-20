@@ -1,12 +1,14 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { appReducer, createInitialState } from './state/store';
-import { grounds, latestRecorded, snapshots, seriesFor } from '@cleanair/forecast';
+import { grounds, snapshots, seriesFor } from '@cleanair/forecast';
 import { defaultPlan, simulate } from './lib/engineAdapter';
 import { moveEarlier, moveItem, moveLater } from './lib/reorder';
 import { App } from './App';
+import { api } from './lib/api';
 
 beforeEach(() => {
+  vi.setSystemTime(new Date('2026-12-20T08:30:00Z'));
   sessionStorage.clear();
   sessionStorage.setItem(
     'co_captain_v1',
@@ -16,12 +18,8 @@ beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 
-function openDetails() {
-  const btn = screen.queryByRole('button', { name: /Show details/i });
-  if (btn) fireEvent.click(btn);
-}
-
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -45,7 +43,7 @@ describe('Clean Air Window', () => {
     const reset = appReducer(clamped, { type: 'RESET' });
     expect(reset.plan.groundId).toBe(grounds[0]!.id);
     expect(reset.plan.startMinute).toBe(840);
-    expect(reset.mode).toBe('quick');
+    expect(reset.mode).toBe('hourly');
     expect(reset.plan.minutes.warmup).toBe(15);
   });
 
@@ -57,20 +55,23 @@ describe('Clean Air Window', () => {
     expect(base[0]).toBe('warmup');
   });
 
-  it('keeps local brief, recorded replay and reset consistent when offline', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  it('defaults to today in IST and keeps the ticket on the selected ground, date and time', async () => {
+    const today = snapshots['2026-12-20']!;
+    const tomorrow = { ...today, date: '2026-12-21' };
+    vi.spyOn(api, 'getForecasts').mockResolvedValue({ ok: true, data: [today, tomorrow] });
+    vi.spyOn(api, 'getAlerts').mockResolvedValue({ ok: true, data: [] });
     render(<App />);
-    await screen.findByText(/Offline · saved data/);
-    openDetails();
-    expect(await screen.findByTestId('model-total')).toBeTruthy();
-    fireEvent.click(screen.getByText('Replay a recorded rise'));
-    expect(screen.getByTestId('kpi-total-ug').textContent).toContain('589.3');
-    expect(screen.getByText(/you'd inhale an estimated 589.3/)).toBeTruthy();
-    fireEvent.click(screen.getByTestId('mode-switch'));
-    expect(screen.getByTestId('kpi-total-ug').textContent).toContain('260.0');
-    fireEvent.click(screen.getByText('Reset plan'));
-    expect(screen.getByTestId('start-time-readout').textContent).toBe('14:00 IST');
-    expect(document.body.textContent).not.toMatch(/NaN|Infinity|synthetic/i);
+    await screen.findByText('21 Dec');
+    expect(document.querySelector('[data-date-card="2026-12-20"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('[data-date-card="2026-12-19"]')).toBeNull();
+    fireEvent.click(document.querySelector('[data-date-card="2026-12-21"]')!);
+    const venue = grounds[1]!;
+    fireEvent.click(document.querySelector(`[data-venue-id="${venue.id}"]`)!);
+    fireEvent.click(screen.getByRole('button', { name: '06:00' }));
+    const ticket = document.querySelector('#ticket canvas')?.getAttribute('aria-label');
+    expect(ticket).toContain(venue.name);
+    expect(ticket).toContain('21 Dec 2026');
+    expect(ticket).toContain('06:00 IST');
   });
 
   it('shows empty state when all training minutes are zero', () => {
@@ -91,7 +92,7 @@ describe('Clean Air Window', () => {
       vi.fn(() => Promise.reject(new Error('network down'))),
     );
     render(<App />);
-    expect(await screen.findByText(/Offline · saved data/i)).toBeTruthy();
+    expect(await screen.findByText(/^Offline$/i)).toBeTruthy();
   });
 
   it('updates schedule arrangement using Move later button', async () => {
@@ -100,11 +101,10 @@ describe('Clean Air Window', () => {
       vi.fn(() => Promise.reject(new Error('offline'))),
     );
     render(<App />);
-    openDetails();
     fireEvent.click(screen.getByTestId('move-later-warmup'));
     const chips = screen.getAllByTestId(/^schedule-chip-/);
     expect(chips[1]?.getAttribute('data-testid')).toBe('schedule-chip-warmup');
-    await screen.findByText(/Offline · saved data/i);
+    await screen.findByText(/^Offline$/i);
   });
 
   it('pins a shared plan, and resets every practice field', () => {
@@ -113,14 +113,13 @@ describe('Clean Air Window', () => {
     const state = appReducer(createInitialState(), { type: 'SHARED', plan, mode: 'hourly', day });
     expect(state.series.evidence.sourceKind).toBe('cams');
     const reset = appReducer(state, { type: 'RESET' });
-    expect(reset.plan).toEqual(defaultPlan(grounds[0]!.id, latestRecorded));
-    expect(reset.mode).toBe('quick');
+    expect(reset.plan).toEqual(defaultPlan(grounds[0]!.id, '2026-12-20'));
+    expect(reset.mode).toBe('hourly');
   });
   it('uses the current minutes when applying and undoing an engine recommendation', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     render(<App />);
-    await screen.findByText(/Offline · saved data/i);
-    openDetails();
+    await screen.findByText(/^Offline$/i);
     fireEvent.click(screen.getByTestId('find-lower-button'));
     expect(screen.getByText(/Recommended —/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Increase Batting minutes'));
@@ -128,17 +127,15 @@ describe('Clean Air Window', () => {
     expect(screen.getByTestId('editor-total-minutes').textContent).toContain('125 min');
     fireEvent.click(screen.getByText('Undo'));
     expect(screen.getByTestId('editor-total-minutes').textContent).toContain('125 min');
-    expect(screen.getByTestId('start-time-readout').textContent).toBe('14:00 IST');
+    expect(screen.getByLabelText(/Practice start/).getAttribute('aria-valuetext')).toContain('14:00 IST');
   });
 
-  it('compares two plans with matching minutes and editable venue', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  it('explains the live selection in the evidence panel', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Error('offline')));
     render(<App />);
-    await screen.findByText(/Offline · saved data/);
-    openDetails();
-    fireEvent.change(screen.getByLabelText('Plan B start'), { target: { value: '840' } });
-    expect(screen.getByTestId('plan-difference').textContent).toMatch(/same estimated mass/);
-    fireEvent.change(screen.getByLabelText('Plan B ground'), { target: { value: grounds[1]!.id } });
-    expect(screen.getByTestId('plan-difference').textContent).toMatch(/than A/);
+    await screen.findByText(/^Offline$/);
+    fireEvent.click(screen.getByRole('button', { name: 'Show evidence' }));
+    expect(screen.getByRole('region', { name: 'What drives the result' }).textContent).toContain('45 km');
+    expect(screen.getByRole('region', { name: 'Around the ground' }).textContent).toContain(grounds[0]!.name);
   });
 });
