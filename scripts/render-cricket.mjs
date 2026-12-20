@@ -1,6 +1,6 @@
 // Run from the root with Playwright Chromium and FFmpeg installed.
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { drawFrame } from './cricket-scene.mjs';
@@ -21,11 +21,6 @@ try {
     const poster = await render(0, 'poster');
     ff(['-i', 'pipe:0', '-q:v', '15', still + '.jpg'], poster);
     ff(['-i', 'pipe:0', '-quality', '78', still + '.webp'], poster);
-    if (!portrait)
-      for (const layer of ['ground', 'player']) {
-        const data = await render(0, layer);
-        ff(['-i', 'pipe:0', '-quality', '91', out + '/images/' + layer + '.webp'], data);
-      }
     const encoder = spawn(
       'ffmpeg',
       [

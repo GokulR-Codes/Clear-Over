@@ -19,10 +19,17 @@ logs/
 Thumbs.db
 .idea/
 .vscode/
+/.claude/
+/.kiro/
+/HYDROGEN_*.md
 .cache/
 .local/
 Microsoft/
 __pycache__/
+.pytest_cache/
+.playwright/
+playwright-report/
+test-results/
 .venv/
 ml/data/
 ml/artifacts/
