@@ -74,6 +74,40 @@ test('ground, date, evidence, and cleaner start follow the active plan', async (
   await expect(page.getByRole('region', { name: 'What drives the result' })).toContainText('Sarakki');
   await expect(page.getByRole('region', { name: 'Around the ground' })).toContainText('Sarakki');
 });
+test('Patna evidence explains a shared lowest estimate and a worse alternative', async ({ page }) => {
+  const site = (dose: number, grid: number[]) => ({
+    pm25: Array(25).fill(dose / 5.175),
+    weather: Array(25).fill([24, 55, 1013, 0, 7, 90, 350]),
+    grid,
+  });
+  await page.route('**/api/v1/india/forecasts?city=patna', (route) =>
+    route.fulfill({ json: {
+      cityId: 'patna',
+      days: [{ date: '2026-12-20', kind: 'forecast', fetchedAt: '2026-12-20T08:00:00Z', sites: {
+        'pat-moinul': site(443.6, [25.6, 85.2]),
+        'pat-urja': site(443.6, [25.6, 85.2]),
+        'pat-rajgir': site(486.2, [25.2, 85.6]),
+      } }],
+    } }),
+  );
+  await enter(page);
+  await click(page, 'Change city / UT');
+  await page.getByRole('searchbox').fill('Patna');
+  await page.getByRole('button', { name: /^Patna/ }).click();
+
+  const brief = page.getByRole('article', { name: 'Why keep Moin-ul-Haq Stadium?' });
+  const proof = brief.getByRole('region', { name: 'The evidence behind the call' });
+  await expect(proof).toContainText('shares a CAMS grid cell with Urja Stadium');
+  await expect(proof).toContainText('42.6 µg (8.8%) less');
+  await expect(proof).toContainText('40.64 to 29.92 µg/m³');
+  await expect(proof.getByRole('listitem')).toHaveCount(4);
+  await expect(page.getByText('★ Preferred')).toHaveCount(0);
+
+  await page.locator('[data-venue-id="pat-rajgir"]').click();
+  await expect(page.getByRole('article', { name: 'Why switch to Moin-ul-Haq Stadium?' })).toContainText('42.6 µg');
+  await click(page, 'Switch to Moin-ul-Haq Stadium');
+  await expect(brief).toBeVisible();
+});
 test('lineup movement, warm-up lock, optimization, apply, undo and hold alternative', async ({ page }) => {
   await enter(page);
   await page.getByTestId('move-later-warmup').press('Enter');

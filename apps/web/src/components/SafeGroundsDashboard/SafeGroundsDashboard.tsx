@@ -1,7 +1,10 @@
 import { memo, type ReactNode } from 'react';
-import type { ConcentrationPoint } from '@cleanair/contracts/constants';
+import type { ConcentrationPoint, EstimationMode } from '@cleanair/contracts/constants';
 import type { IndiaCity } from '@cleanair/contracts/india';
-import type { VenueAlert, VenueAssessment } from '@cleanair/core';
+import type { VenueAlert, VenueAssessment, VenueBestTime } from '@cleanair/core';
+import type { Day } from '@cleanair/forecast';
+import { doseGap, hasMeaningfulGap } from '../../lib/engineAdapter';
+import { GroundDecisionBrief } from './GroundDecisionBrief';
 import { formatDateHeader, formatUg, istClock } from '../../lib/format';
 import { StartTimeControl } from '../StartTimeControl/StartTimeControl';
 import './SafeGroundsDashboard.css';
@@ -16,6 +19,9 @@ interface SafeGroundsDashboardProps {
   durationMinutes: number;
   activePoints: ConcentrationPoint[];
   ranked: VenueAssessment[];
+  day?: Day;
+  mode: EstimationMode;
+  bestTime?: VenueBestTime | null;
   safeCount: number;
   current: VenueAssessment | undefined;
   alert: VenueAlert | null;
@@ -67,6 +73,9 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
   durationMinutes,
   activePoints,
   ranked,
+  day,
+  mode,
+  bestTime,
   safeCount,
   current,
   alert,
@@ -86,11 +95,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
   const maxDurationAllowed = Math.min(240, Math.max(30, 1440 - startMinute));
 
   const best = ranked[0];
-  const comparison = best && current?.id === best.id ? ranked[1] : current;
-  const preferred = current && best && best.id !== current.id && current.totalUg - best.totalUg >= 1.5
-    ? best : undefined;
-  const gap = best && comparison ? comparison.totalUg - best.totalUg : 0;
-  const maxDose = Math.max(1, ...ranked.map((venue) => venue.totalUg));
+  const preferred = current && best && hasMeaningfulGap(current, best) ? best : undefined;
 
   return (
     <section className="sgd" aria-label="Safe grounds dashboard" data-slot="safe-grounds-dashboard">
@@ -184,9 +189,9 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                 <strong>{alert?.kind === 'shift-time' ? alert.headline : `Lower exposure at ${istClock(startMinute)} IST`}</strong>
               </div>
               {alert?.kind === 'shift-time' && <p>{alert.comment}</p>}
-              {preferred && (
-                <p>At {istClock(startMinute)} IST, <strong>{preferred.name}</strong> has the lowest estimated dose
-                  for this session ({formatUg(gap)} µg less than your selection).</p>
+              {preferred && current && (
+                <p>At {istClock(startMinute)} IST, <strong>{preferred.name}</strong> is a lower-dose option
+                  for this session ({formatUg(doseGap(current, preferred))} µg less than your selection).</p>
               )}
               <div className="sgd-alert-options">
                 {preferred && (
@@ -245,54 +250,10 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                 ))}
               </div>
 
-              {current && best && durationMinutes > 0 && (
-                <article className="sgd-science-brief" aria-labelledby="ground-verdict"
-                  data-slot="ground-science-brief">
-                  <header className="sgd-science-head">
-                    <div>
-                      <span className="co-eyebrow">{istClock(current.startMinute)}–{istClock(current.endMinute)} IST · Same drills at every ground</span>
-                      <h3 id="ground-verdict">
-                        {preferred ? `Why switch to ${preferred.name}?`
-                          : current.id === best.id && gap >= 1.5 ? `Why keep ${current.name}?`
-                            : ranked.length === 1 ? 'Your ground’s exposure' : 'A close ground comparison'}
-                      </h3>
-                    </div>
-                  </header>
-                  {comparison && gap >= 1.5 ? (
-                    <>
-                      <p className="sgd-plain-verdict">
-                        <strong>{best.name}</strong> comes in at <strong>{formatUg(best.totalUg)} µg</strong> versus{' '}
-                        <strong>{formatUg(comparison.totalUg)} µg</strong> at {comparison.name}.
-                        That’s <strong>{formatUg(gap)} µg lower ({Math.round(100 * gap / comparison.totalUg)}%)</strong>{' '}
-                        for the same session. Average PM2.5 is {best.avgPm25} versus {comparison.avgPm25} µg/m³.
-                        The estimate weights each drill by its breathing rate and the air during those minutes.
-                      </p>
-                      <p className="sgd-verdict-aside">{preferred
-                        ? 'Extra dust is a weird thing to put on the training schedule.'
-                        : 'For once, the lowest score on the board is exactly what you want.'}</p>
-                    </>
-                  ) : (
-                    <p className="sgd-plain-verdict">{ranked.length > 1
-                      ? 'The two closest options in this comparison differ by less than 1.5 µg. Nearby grounds can share the same air data. Check the cleaner-hour option before asking the team to cross town.'
-                      : `This session comes in at ${formatUg(current.totalUg)} µg. Check the cleaner-hour option to see how much changing the start could save.`}</p>
-                  )}
-                  <figure className="sgd-dose-chart">
-                    <figcaption>Estimated PM2.5 inhaled per session · lower is better</figcaption>
-                    <ul className="sgd-ground-bars">
-                      {ranked.map((venue) => (
-                        <li key={venue.id} className={`sgd-bar-row${venue.isCurrent ? ' is-current' : ''}`}>
-                          <span className="sgd-bar-name">{venue.name}</span>
-                          <span className="sgd-bar-val">{formatUg(venue.totalUg)} µg</span>
-                          <div className="sgd-bar-track" aria-hidden="true">
-                            <i className={`is-${venue.tier}`} style={{ width: `${100 * venue.totalUg / maxDose}%` }} />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </figure>
-                </article>
+              {current && durationMinutes > 0 && (
+                <GroundDecisionBrief current={current} ranked={ranked} preferred={preferred}
+                  day={day} mode={mode} bestTime={bestTime} />
               )}
-
             </div>
 
             <div className="sgd-control-column">

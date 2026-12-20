@@ -82,6 +82,7 @@ describe('Ground comparison and opening fallback', () => {
           durationMinutes={120}
           activePoints={makeSeries('st-johns', 28).points}
           ranked={ranked}
+          mode="hourly"
           safeCount={safeCount}
           current={current}
           alert={null}

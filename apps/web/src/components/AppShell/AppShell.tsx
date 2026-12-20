@@ -548,6 +548,9 @@ export function AppShell() {
                 durationMinutes={cityDashboardData.durationMinutes}
                 activePoints={cityDashboardData.activeSeries?.points ?? []}
                 ranked={cityDashboardData.ranked}
+                day={cityDashboardData.activeDay}
+                mode={cityDashboardData.mode}
+                bestTime={cityDashboardData.bestTime}
                 safeCount={cityDashboardData.safeCount}
                 current={cityDashboardData.current}
                 alert={cityDashboardData.alert}
