@@ -134,12 +134,16 @@ describe('cricket controls', () => {
     fireEvent.keyDown(screen.getByLabelText('Replay minute'), { key: 'ArrowLeft' });
     expect(screen.getByText(/Minute 119/)).toBeTruthy();
   });
-  it('exports absolute mass, time, credit and limitations, with bounded tilt', () => {
+  it('exports the selected session as a team invite with the drill report, with bounded tilt', () => {
     const text = ticketText(grounds[0]!, sim);
     expect(text.number).toBe('340.3 µg');
     expect(text.time).toBe('14:00 IST');
-    expect(text.source).toMatch(/OpenAQ/);
-    expect(text.caveat).toMatch(/Illustrative/);
+    expect(text.date).toBe('Saturday, 21 Nov 2026');
+    expect(text.invite).toContain('Whole squad, assemble for 120 minutes');
+    expect(text.drills.map((drill) => drill.name)).toEqual(['Warm-up', 'Running drills', 'Batting', 'Fielding']);
+    expect(text.drills[0]).toEqual({ name: 'Warm-up', time: '14:00–14:15', duration: '15 min', dose: '19.7 µg' });
+    expect(text).not.toHaveProperty('source');
+    expect(text).not.toHaveProperty('code');
     expect([tilt(20), tilt(-20), tilt(0)]).toEqual([4, -4, 0]);
   });
   it('cancels a hold on Escape and confirms once at 700 ms', () => {

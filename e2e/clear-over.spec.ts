@@ -161,7 +161,13 @@ test('save, copy or manual fallback, reopen in fresh tab, edit a local copy, PNG
   context,
 }) => {
   await enter(page);
+  await page.locator('[data-date-card="2026-12-21"]').click();
+  await page.locator('[data-venue-id="sarakki"]').click();
   await click(page, '06:00');
+  await activate(page, 'Increase Batting minutes');
+  await expect(mass(page)).toHaveAttribute(
+    'aria-label', /Sarakki Pitch.*Monday, 21 Dec 2026.*06:00 IST.*Whole squad, assemble for 125 minutes.*Batting, 06:45–07:35 IST, 50 min/,
+  );
   await activate(page, 'Save plan');
   await expect(page.getByText('Link ready', { exact: true })).toBeVisible();
   const url = await page.getByLabel('Saved plan link').inputValue();

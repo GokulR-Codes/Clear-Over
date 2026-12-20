@@ -35,6 +35,10 @@ export const SaveShare = memo(function SaveShare({
   const timer = useRef<number>();
   const paintTimer = useRef<number>();
   const text = useMemo(() => ticketText(ground, simulation), [ground, simulation]);
+  const overview = [text.number + ' estimated PM2.5 inhaled', text.ground, text.date, text.time].join('. ');
+  const drillReport = text.drills.map((drill) => [drill.name, drill.time + ' IST', drill.duration, drill.dose].join(', '));
+  const ticketDescription = overview + '. ' + text.invite
+    + (drillReport.length ? ' Training lineup. ' + drillReport.join('. ') : ' No drills scheduled.');
   function reset() {
     clearTimeout(timer.current);
     last.current = undefined;
@@ -158,7 +162,7 @@ export const SaveShare = memo(function SaveShare({
           height={630}
           ref={canvas}
           role="img"
-          aria-label={Object.values(text).join('. ')}
+          aria-label={ticketDescription}
         />
         {url && <b aria-hidden="true">Saved</b>}
       </div>
@@ -168,11 +172,9 @@ export const SaveShare = memo(function SaveShare({
         <p>
           <strong>{text.ground}</strong><br />
           {text.date} · {text.time}<br />
-          {text.session} · {text.number} estimated PM2.5
+          {text.number} estimated PM2.5 inhaled
         </p>
-        <p>
-          {text.source}. {text.caveat}
-        </p>
+        <p>{text.invite}</p>
         <div className="ticket-actions">
           <button
             className="co-btn-primary"
