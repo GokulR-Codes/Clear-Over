@@ -2,7 +2,7 @@
 
 Clear Over compares estimated PM2.5 inhalation across Indian cricket grounds, practice times and drill orders while keeping training minutes fixed.
 
-The [India monitor comparison](docs/INDIA.md) adds uncertainty intervals and a 24-hour threshold curve to forecast dates. The existing planner and Bengaluru replay work without a key. See the [held-out results](docs/EVIDENCE.md) before interpreting ground comparisons. The model abstained on every tested pair.
+The [India monitor comparison](docs/INDIA.md) adds uncertainty intervals and a 24-hour threshold curve to forecast dates. The planner can use available bundled data without a key. See the [held-out results](docs/EVIDENCE.md) before interpreting ground comparisons. The model abstained on every tested pair.
 
 At the Silk Board monitor on 8 November 2026, hourly PM2.5 rose from 50.25 µg/m³ at 18:00 to 225.5 µg/m³ at 20:00 IST. For the default two-hour plan at St. John's Grounds, using only the starting concentration gives **260.0 µg**. Following the hourly curve gives **589.3 µg**. The station is 1.313 km away. The cause of the rise is unknown.
 
@@ -17,16 +17,15 @@ npm run dev
 
 Open [the planner](http://127.0.0.1:5173). The browser and API run on ports 5173 and 8787. No accounts, API keys or Python installation are needed to use the bundled data. For separate terminals use `npm run dev:api` and `npm run dev:web`.
 
-- Start with the latest shared complete recorded day, 21 November 2026. Change the ground, start time, minutes or drill order. Use **Replay a recorded rise** to reproduce the example above with the default training load.
-- Select a forecast date for CAMS Global. The local API refreshes the current and next two dates at startup and every 30 minutes. The browser only contacts your API. For an offline recording set `$env:REFRESH_FORECAST='off'` in PowerShell before starting the API.
-- Compare two plans on the same date or optimize the schedule. The captain's brief follows the selected calculation mode. The four scorecards use the selected mode. The replay plots both modes. Plan A/B, the optimizer, scenarios and historical model checks use hourly estimates.
+- Pick a city, date and ground. Dates start today in IST when data is available. The local API refreshes the Bengaluru data at startup and every 30 minutes. For local testing with bundled data, set the PowerShell environment variable `$env:REFRESH_FORECAST` to `off` before starting the API.
+- Pick a start time and set the drill minutes and order. **Cleaner Hour** compares starts at the selected ground while preserving the lineup.
 - Save a link or download a PNG. The link stores the original readings and works for 90 days on the same API. Anyone with the link can read it. A localhost link is local to the running installation.
 
 ## Using the planner
 
-The first visit opens with a muted cricket delivery. Use **Enable sound**, **Skip intro** or Escape. Help can replay it with sound. Reduced motion uses a still and leaves the replay available for manual inspection. The practice rail uses five-minute steps and stops at midnight minus the current duration. Its red ball works with Arrow, Home and End keys. With the standard lineup, 22:00 IST is the last valid start.
+The first visit opens with a silent cricket animation. Press Escape to skip it, or replay it from Help. Reduced motion uses a still. The practice slider advances in five-minute steps and stops at midnight minus the current duration. The lineup supports drag handles, Alt + Up/Down, and move buttons. **Find better order** previews a change that you can apply or undo.
 
-Preset percentages compare the displayed mass with the selected time. A star marks a minimum among available presets only. Ties share the star. Select a custom time to keep the four reference totals visible. The lineup supports handle dragging, Alt + Up/Down and earlier/later controls. Use **Find better order** to preview an hourly proposal, optionally including other start times, then apply or undo it.
+The ground chart compares all venues with the same time and drills. After a switch, the chart marks the previous and current grounds and the summary shows both estimates. Changing the date, time, or drills starts a fresh comparison. The drill chart explains what drives the result. **How we calculated it, and what we tested** gives the source and held-out results.
 
 Local plans stay in the tab session where storage is available. Opening a shared URL uses the original readings. Editing it switches to a local copy using the current catalogue. Downloading a 1200×630 ticket also works while the API is offline.
 
@@ -49,12 +48,15 @@ Run smoke with both servers running and REFRESH_FORECAST=off. Install browser en
 
 | Path | Purpose |
 | --- | --- |
-| [apps/web](apps/web) | React dashboard and local calculations |
+| [apps/web](apps/web) | React planner, time and drill controls, and practice tickets |
+| [GroundDecisionBrief](apps/web/src/components/GroundDecisionBrief) | Decision narrative, all-ground and drill charts, and evidence sources |
 | [packages/contracts](packages/contracts) | Request schemas and shared domain types |
 | [packages/core](packages/core) | Exposure, comparison, optimization, brief and alerts |
 | [packages/forecast](packages/forecast) | Validated snapshots, Open-Meteo client and LightGBM inference |
 | [services/api](services/api) | HTTP API, shared plan storage and refresh |
 | [scripts/data](scripts/data) and [ml](ml) | Reproducible acquisition, screening, training and evaluation |
 | [infra](infra) | AWS CDK application |
+| [e2e](e2e) | Playwright coverage for planner, evidence, and sharing flows |
+| [docs/results](docs/results) | Reproducible monitor validation outputs |
 
 Read [architecture](docs/ARCHITECTURE.md), [data sources](docs/DATA_SOURCES.md), [refresh steps](docs/DATA_PLAN.md), [QA](docs/QA_CHECKLIST.md) and [AWS deployment](docs/DEPLOYMENT.md). See [attribution and publication limits](docs/LICENSES_AND_ATTRIBUTION.md) before public redistribution. The Git repository is prepared for local use. No public hosting or open-source grant is implied.

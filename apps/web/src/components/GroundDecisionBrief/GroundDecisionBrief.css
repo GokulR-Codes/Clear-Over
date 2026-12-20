@@ -1,0 +1,112 @@
+.sgd-science-brief {
+  --decision-panel: #101e2a;
+  --decision-line: #355368;
+  --decision-copy: #e6eef4;
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--decision-line);
+  border-radius: 1rem;
+  background: #0b1620;
+  color: var(--decision-copy);
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.sgd-science-brief :is(p, figure, h3, h4, h5, dl, dd) { margin: 0; }
+.sgd-science-brief :is(h3, h4, h5, figcaption) { color: var(--text); }
+.sgd-science-head p { font-size: 1rem; color: #adc4d3; }
+.sgd-science-head h3 {
+  margin-top: 0.35rem;
+  font: 800 clamp(1.75rem, 3vw, 2.4rem)/1.05 var(--font-display);
+}
+.sgd-science-brief :is(h4, figcaption) { font: 800 1.4rem/1.2 var(--font-display); }
+.sgd-science-brief h5 { font: 700 1.0625rem/1.35 var(--font-ui); }
+
+.sgd-dose-chart,
+.ground-drill-chart,
+.ground-switch-summary,
+.ground-evidence-sources {
+  padding: clamp(0.9rem, 2vw, 1.2rem);
+  border: 1px solid var(--decision-line);
+  border-radius: 0.85rem;
+  background: var(--decision-panel);
+}
+.sgd-dose-chart > p, .ground-drill-chart > p { margin-top: 0.4rem; color: #c3d5e1; }
+.sgd-science-brief ul { display: grid; gap: 0.8rem; list-style: none; padding: 0; margin: 0.85rem 0 0; }
+.sgd-ground-bars li {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #2a4456;
+  border-radius: 0.65rem;
+  background: #0c1924;
+}
+.sgd-ground-bars li.is-current { border-color: var(--clear); }
+.ground-bar-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.ground-bar-value, .ground-switch-summary dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ground-bar-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ground-bar-tags span {
+  padding: 0.12rem 0.45rem;
+  border-radius: 0.35rem;
+  background: #1d3447;
+  color: #e3eef7;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.ground-bar-track {
+  min-width: 0;
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: #263e50;
+  overflow: hidden;
+}
+.ground-bar-track > span { display: block; height: 100%; border-radius: inherit; background: #9dbde4; }
+.is-current .ground-bar-track > span { background: var(--clear); }
+
+.ground-switch-summary { border-color: #468f77; }
+.ground-switch-summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin: 0.65rem 0; }
+.ground-switch-summary dl > div { min-width: 0; padding: 0.65rem; border-radius: 0.55rem; background: #0b1924; }
+.ground-switch-summary dt { color: #c3d5e1; line-height: 1.4; }
+.ground-switch-summary dd { font-size: 1.25rem; color: var(--text); }
+.ground-switch-summary p strong, .ground-story-lead strong { color: var(--beam); }
+
+.sgd-decision-proof { display: grid; gap: 0.95rem; }
+.ground-story-lead { font-size: clamp(1.12rem, 1.6vw, 1.25rem); line-height: 1.55; }
+.ground-story-aside { color: #c3d5e1; font-style: italic; }
+.ground-story-time { padding-left: 0.75rem; border-left: 3px solid var(--clear); }
+.ground-story-action { justify-self: start; white-space: normal; text-align: center; }
+
+.ground-drill-chart { --drill-bar: var(--clear); }
+.ground-drill-chart .is-reference { --drill-bar: #aec1f1; }
+.ground-drill-key { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.9375rem; }
+.ground-drill-key span::before {
+  content: '';
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.45rem;
+  border-radius: 2px;
+  background: var(--drill-bar);
+}
+.ground-drill-chart li { display: grid; gap: 0.35rem; }
+.ground-drill-minutes { margin-left: 0.25rem; color: #c3d5e1; }
+.ground-drill-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; }
+.ground-drill-bar > span { min-width: 5.1rem; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.ground-drill-bar .ground-bar-track > span { background: var(--drill-bar); }
+.ground-evidence-sources summary { cursor: pointer; font-size: 1rem; font-weight: 700; min-height: 44px; align-content: center; }
+.ground-evidence-sources > div { display: grid; gap: 0.5rem; padding-top: 0.75rem; }
+.ground-evidence-sources a { color: var(--beam); }
+
+@media (max-width: 400px) {
+  .ground-bar-label { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .ground-switch-summary dl { grid-template-columns: minmax(0, 1fr); }
+}

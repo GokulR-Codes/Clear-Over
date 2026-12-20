@@ -102,8 +102,9 @@ describe('Ground comparison and opening fallback', () => {
     );
 
     const brief = screen.getByRole('article', { name: "Why keep St. John's Grounds?" });
-    expect(brief.textContent).toContain('Average PM2.5 is 28 versus 52 µg/m³.');
-    expect(brief.querySelectorAll('.sgd-bar-row')).toHaveLength(2);
+    expect(brief.textContent).toContain('28 µg/m³ at');
+    expect(brief.textContent).toContain('52 µg/m³ at Sarakki Pitch');
+    expect(brief.querySelectorAll('.sgd-ground-bars li')).toHaveLength(2);
     expect(screen.queryByText('★ Preferred')).toBeNull();
 
     const datePanel = screen.getByRole('region', { name: 'Practice dates' });

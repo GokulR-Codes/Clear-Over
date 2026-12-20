@@ -46,7 +46,7 @@ describe('AppShell lighting', () => {
     const after = container.querySelector('.sgd-hero-risk strong')?.textContent;
     expect(Number(after?.replace('%', ''))).toBeGreaterThan(Number(before?.replace('%', '')));
     fireEvent.click(screen.getByRole('button', { name: '06:00' }));
-    expect(container.querySelector('.sgd-dose-chart')?.textContent).toContain('Estimated PM2.5 inhaled');
+    expect(container.querySelectorAll('.sgd-dose-chart [data-ground]')).toHaveLength(3);
   });
 
   it('keeps onboarding modal and location drawer outside inert background', async () => {

@@ -99,14 +99,30 @@ test('Patna evidence explains a shared lowest estimate and a worse alternative',
   const proof = brief.getByRole('region', { name: 'The evidence behind the call' });
   await expect(proof).toContainText('shares a CAMS grid cell with Urja Stadium');
   await expect(proof).toContainText('42.6 µg (8.8%) less');
-  await expect(proof).toContainText('40.64 to 29.92 µg/m³');
+  await proof.getByText('How we calculated it, and what we tested').click();
+  await expect(proof.getByText('40.64 to 29.92 µg/m³')).toBeVisible();
   await expect(proof.getByRole('listitem')).toHaveCount(4);
   await expect(page.getByText('★ Preferred')).toHaveCount(0);
 
   await page.locator('[data-venue-id="pat-rajgir"]').click();
-  await expect(page.getByRole('article', { name: 'Why switch to Moin-ul-Haq Stadium?' })).toContainText('42.6 µg');
-  await click(page, 'Switch to Moin-ul-Haq Stadium');
+  const switchBrief = page.getByRole('article', { name: 'Why switch to Moin-ul-Haq Stadium?' });
+  await expect(switchBrief).toContainText('42.6 µg');
+  const chart = page.locator('.sgd-dose-chart');
+  await expect(chart.locator('.ground-bar-value')).toHaveText(['443.6 µg', '443.6 µg', '486.2 µg']);
+  await expect(chart.locator('[data-ground="pat-rajgir"]')).toContainText('Selected');
+  await expect(chart.locator('[data-ground="pat-moinul"]')).toContainText('Suggested');
+
+  await switchBrief.getByRole('button', { name: 'Choose the lower-dose ground' }).click();
   await expect(brief).toBeVisible();
+  await expect(chart.locator('.ground-bar-value')).toHaveText(['443.6 µg', '443.6 µg', '486.2 µg']);
+  await expect(chart.locator('[data-ground="pat-rajgir"]')).toContainText('Before switch');
+  await expect(chart.locator('[data-ground="pat-moinul"]')).toContainText('After switch');
+  await expect(chart.locator('[data-ground="pat-urja"]')).toContainText('Lowest group');
+  await expect(brief.getByRole('status', { name: 'What changed when you switched' })).toContainText('42.6 µg less');
+
+  await click(page, '06:00');
+  await expect(chart.locator('.ground-bar-value')).toHaveCount(3);
+  await expect(chart.getByText('Before switch')).toHaveCount(0);
 });
 test('lineup movement, warm-up lock, optimization, apply, undo and hold alternative', async ({ page }) => {
   await enter(page);

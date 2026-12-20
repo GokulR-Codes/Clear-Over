@@ -1,10 +1,10 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import type { ConcentrationPoint, EstimationMode } from '@cleanair/contracts/constants';
 import type { IndiaCity } from '@cleanair/contracts/india';
 import type { VenueAlert, VenueAssessment, VenueBestTime } from '@cleanair/core';
 import type { Day } from '@cleanair/forecast';
 import { doseGap, hasMeaningfulGap } from '../../lib/engineAdapter';
-import { GroundDecisionBrief } from './GroundDecisionBrief';
+import { GroundDecisionBrief } from '../GroundDecisionBrief/GroundDecisionBrief';
 import { formatDateHeader, formatUg, istClock } from '../../lib/format';
 import { StartTimeControl } from '../StartTimeControl/StartTimeControl';
 import './SafeGroundsDashboard.css';
@@ -96,6 +96,21 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
 
   const best = ranked[0];
   const preferred = current && best && hasMeaningfulGap(current, best) ? best : undefined;
+
+  const comparisonKey = JSON.stringify([
+    city.id, date, startMinute, mode, day?.fetchedAt,
+    current?.activities.map(({ id, minutes }) => [id, minutes]),
+  ]);
+  const [lastSwitch, setLastSwitch] = useState<{ key: string; from: string; to: string }>();
+  useEffect(() => setLastSwitch(undefined), [comparisonKey]);
+
+  const previous = lastSwitch?.key === comparisonKey && lastSwitch.to === current?.id
+    ? ranked.find(({ id }) => id === lastSwitch.from) : undefined;
+
+  function selectVenue(id: string) {
+    if (current && id !== current.id) setLastSwitch({ key: comparisonKey, from: current.id, to: id });
+    onSelectVenue(id);
+  }
 
   return (
     <section className="sgd" aria-label="Safe grounds dashboard" data-slot="safe-grounds-dashboard">
@@ -195,7 +210,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
               )}
               <div className="sgd-alert-options">
                 {preferred && (
-                  <button type="button" className="sgd-alert-btn" onClick={() => onSelectVenue(preferred.id)}>
+                  <button type="button" className="sgd-alert-btn" onClick={() => selectVenue(preferred.id)}>
                     Switch to {preferred.name}
                   </button>
                 )}
@@ -223,7 +238,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
                     className={`sgd-venue-card is-${v.tier}${v.isCurrent ? ' is-current' : ''}`}
                     aria-pressed={v.isCurrent}
                     data-venue-id={v.id}
-                    onClick={() => onSelectVenue(v.id)}
+                    onClick={() => selectVenue(v.id)}
                   >
                     <ScoreRing score={v.score} tier={v.tier} />
                     <div className="sgd-venue-body">
@@ -252,7 +267,7 @@ export const SafeGroundsDashboard = memo(function SafeGroundsDashboard({
 
               {current && durationMinutes > 0 && (
                 <GroundDecisionBrief current={current} ranked={ranked} preferred={preferred}
-                  day={day} mode={mode} bestTime={bestTime} />
+                  previous={previous} day={day} mode={mode} bestTime={bestTime} onSelectVenue={selectVenue} />
               )}
             </div>
 
