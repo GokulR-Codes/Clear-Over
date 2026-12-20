@@ -1,10 +1,48 @@
-# Clear Over · Clean Air Window
+# Clear Over
 
-Clear Over compares estimated PM2.5 inhalation across Indian cricket grounds, practice times and drill orders while keeping training minutes fixed.
+Clear Over helps cricket captains choose where and when to practise. It compares the estimated amount of PM2.5 a player would inhale at different grounds, start times and drill orders while keeping each drill's duration fixed.
 
-The [India monitor comparison](docs/INDIA.md) adds uncertainty intervals and a 24-hour threshold curve to forecast dates. The planner can use available bundled data without a key. See the [held-out results](docs/EVIDENCE.md) before interpreting ground comparisons. The model abstained on every tested pair.
+The [venue catalogue](packages/contracts/src/india.ts) covers **161 venues** across India's **28 states and 8 union territories**. Forecast availability varies by location and date.
 
-At the Silk Board monitor on 8 November 2026, hourly PM2.5 rose from 50.25 µg/m³ at 18:00 to 225.5 µg/m³ at 20:00 IST. For the default two-hour plan at St. John's Grounds, using only the starting concentration gives **260.0 µg**. Following the hourly curve gives **589.3 µg**. The station is 1.313 km away. The cause of the rise is unknown.
+## Project structure
+
+The browser and API share one TypeScript calculation engine. The browser recalculates as the captain edits the plan. The API runs the same calculation before saving it.
+
+| Directory | Responsibility |
+| --- | --- |
+| [`apps/web`](apps/web) | React and Vite planner, ground comparisons, drill editor and team invites |
+| [`packages/contracts`](packages/contracts) | Shared types, request schemas, venue catalogue and drill defaults |
+| [`packages/core`](packages/core) | Exposure estimates, ground rankings and schedule optimisation |
+| [`packages/forecast`](packages/forecast) | Bundled readings, CAMS forecasts via Open-Meteo and hourly data checks |
+| [`services/api`](services/api) | Node.js endpoints for forecasts, alerts and saved plans |
+| [`scripts/data`](scripts/data) | Data collection, preparation and reporting |
+| [`src/ingest`](src/ingest) · [`src/qc`](src/qc) | Monitor data collection and quality checks |
+| [`infra`](infra) | AWS CDK definitions for hosting, API, storage and scheduled refreshes |
+| [`e2e`](e2e) | Playwright tests for planning, sharing and recovery |
+
+## From practice plan to team invite
+
+1. **Set the session.** Use the [drill editor](apps/web/src/components/ScheduleStudio) to arrange warm-up, running, batting and fielding in five-minute increments.
+2. **Compare options.** Switch grounds to see both estimates on the [dashboard](apps/web/src/components/SafeGroundsDashboard). [Cleaner Hour](packages/core/src/safety.ts) checks other start times at the same ground. [Find better order](packages/core/src/optimize.ts) previews a new drill sequence and keeps the start time fixed by default.
+3. **Share the plan.** Download a [PNG invite](apps/web/src/lib/shareCard.ts) with the ground, date, drill times and estimates, even if the API goes offline. Anyone with a [saved link](services/api/src/plans.ts) can view the plan and its original readings for 90 days.
+
+## Inside the calculation
+
+The [engine](packages/core/src/simulate.ts) estimates the PM2.5 concentration for each minute by interpolating between hourly readings. It multiplies that concentration by the volume of air a player breathes in that minute, using an [assumed breathing rate for each drill](packages/contracts/src/constants.ts). The sum gives the session total in micrograms (µg).
+
+At **St. John's Grounds, Bengaluru**, moving a two-hour session from 18:00 to 17:00 IST lowered the estimate by **286.1 µg** in a replay of [Silk Board readings from 8 November 2026](packages/forecast/data/history.json).
+
+| Drill | Minutes | 18:00 start | 17:00 start |
+| --- | ---: | ---: | ---: |
+| Warm-up | 15 | 16.6 µg | 13.3 µg |
+| Running | 30 | 137.7 µg | 91.4 µg |
+| Batting | 45 | 176.0 µg | 89.4 µg |
+| Fielding | 30 | 259.0 µg | 109.1 µg |
+| **Total** | **120** | **589.3 µg** | **303.2 µg** |
+
+Fielding accounted for more than half the difference. In the later session, those 30 minutes coincided with the steepest rise in PM2.5.
+
+The monitor was 1.3 km from the ground. Conditions at the pitch and individual breathing rates can differ. These estimates cannot establish whether practice is safe.
 
 ## Run locally
 
@@ -15,48 +53,6 @@ npm ci
 npm run dev
 ```
 
-Open [the planner](http://127.0.0.1:5173). The browser and API run on ports 5173 and 8787. No accounts, API keys or Python installation are needed to use the bundled data. For separate terminals use `npm run dev:api` and `npm run dev:web`.
+Open [the planner](http://127.0.0.1:5173). Vite forwards API requests to port `8787`. The bundled data requires no API key. Current forecasts need a network connection.
 
-- Pick a city, date and ground. Dates start today in IST when data is available. The local API refreshes the Bengaluru data at startup and every 30 minutes. For local testing with bundled data, set the PowerShell environment variable `$env:REFRESH_FORECAST` to `off` before starting the API.
-- Pick a start time and set the drill minutes and order. **Cleaner Hour** compares starts at the selected ground while preserving the lineup.
-- Save a link or download a PNG. The link stores the original readings and works for 90 days on the same API. Anyone with the link can read it. A localhost link is local to the running installation.
-
-## Using the planner
-
-The first visit opens with a silent cricket animation. Press Escape to skip it, or replay it from Help. Reduced motion uses a still. The practice slider advances in five-minute steps and stops at midnight minus the current duration. The lineup supports drag handles, Alt + Up/Down, and move buttons. **Find better order** previews a change that you can apply or undo.
-
-The ground chart compares all venues with the same time and drills. After a switch, the chart marks the previous and current grounds and the summary shows both estimates. Changing the date, time, or drills starts a fresh comparison. The drill chart explains what drives the result. **How we calculated it, and what we tested** gives the source and held-out results.
-
-Local plans stay in the tab session where storage is available. Opening a shared URL uses the original readings. Editing it switches to a local copy using the current catalogue. Downloading a 1200×630 ticket also works while the API is offline.
-
-## What the numbers mean
-
-The app contains 38 dates with complete hourly observations for all three selected monitors. CAMS supplies regional model output for planning. A separately trained LightGBM model runs in the browser and API for historical checks on 17 and 21 November. It had lower average error than persistence but missed some large peaks. See [model evaluation](ml/README.md).
-
-The exposure calculation uses illustrative breathing rates. A station reading or regional grid value may differ from conditions at a pitch. A lower estimate does not establish that exercise is safe. The app offers no medical clearance.
-
-## Verify and maintain
-
-```sh
-npm run typecheck
-npm run build
-npm test
-npm run smoke
-```
-
-Run smoke with both servers running and REFRESH_FORECAST=off. Install browser engines with `npx playwright install chromium firefox webkit` and run `npm run test:browser`. See the [browser guide](apps/web/README.md) and [asset credits](docs/CLEAR_OVER_ASSETS.md). It creates a local test plan. For a deployed site use `npm run smoke -- https://your-distribution.example`. `npm run clean` removes build outputs only.
-
-| Path | Purpose |
-| --- | --- |
-| [apps/web](apps/web) | React planner, time and drill controls, and practice tickets |
-| [GroundDecisionBrief](apps/web/src/components/GroundDecisionBrief) | Decision narrative, all-ground and drill charts, and evidence sources |
-| [packages/contracts](packages/contracts) | Request schemas and shared domain types |
-| [packages/core](packages/core) | Exposure, comparison, optimization, brief and alerts |
-| [packages/forecast](packages/forecast) | Validated snapshots, Open-Meteo client and LightGBM inference |
-| [services/api](services/api) | HTTP API, shared plan storage and refresh |
-| [scripts/data](scripts/data) and [ml](ml) | Reproducible acquisition, screening, training and evaluation |
-| [infra](infra) | AWS CDK application |
-| [e2e](e2e) | Playwright coverage for planner, evidence, and sharing flows |
-| [docs/results](docs/results) | Reproducible monitor validation outputs |
-
-Read [architecture](docs/ARCHITECTURE.md), [data sources](docs/DATA_SOURCES.md), [refresh steps](docs/DATA_PLAN.md), [QA](docs/QA_CHECKLIST.md) and [AWS deployment](docs/DEPLOYMENT.md). See [attribution and publication limits](docs/LICENSES_AND_ATTRIBUTION.md) before public redistribution. The Git repository is prepared for local use. No public hosting or open-source grant is implied.
+Run `npm run typecheck`, `npm run build` and `npm test` to check all workspaces. The [GitHub Actions workflow](.github/workflows/clear-over.yml) also runs smoke tests and browser tests in Chromium.
